@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>블로그 작업실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 핀테크 서비스 홈처럼 밝고 정돈된 작업 보고판, 숫자는 크게 설명은 짧게
+   IDEA: 레퍼런스(모햇) 홈 구성 — 남색 배너 + 요약 카드, 아이콘 일러스트 타일, 큰 숫자 요약 칸, 파란 바로가기 카드, '모두 보기' 막대
+   PICTURE: 홈 첫 화면의 남색 배너와 그 아래 4열 카테고리 타일
+   COLOUR and TYPE: 바탕 #f4f5f7, 흰 카드, 글자 #191f28, 파랑 #3182f6, 급한 것만 빨강 #f04452 / 밤 #101114, Noto Sans KR
+   LAYOUT: 머리줄(이름+탭) → 배너+요약 → 숫자 4칸 → 바로가기 2칸 → 카테고리 4열 → 모두 보기 막대 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101114);--card:light-dark(#fff,#1b1d21);--ink:light-dark(#191f28,#eceef1);--mute:light-dark(#6b7684,#99a1ab);--line:light-dark(#e8ebee,#2a2d33);--acc:#3182f6;--acc2:light-dark(#e8f3ff,#16243b);--hot:#f04452;--ok:light-dark(#03a66d,#3ad49a);--navy:light-dark(#1b2b6b,#1a2550)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;letter-spacing:-.01em}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(16px,3vw,32px) 16px 64px}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+h1{font-size:22px;line-height:1.2;margin:0;font-weight:700;display:flex;align-items:center;gap:8px}h1 i{font-style:normal;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--acc);color:#fff;font-size:16px}
+.upd{color:var(--mute);font-size:13px;margin-top:2px}
+.note{font-size:14px;color:var(--hot);margin-top:4px}
+.sec{margin-top:36px}
+.sech{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sech h2{margin:0;font-size:22px;font-weight:700}
+.tot{font-size:14px;color:var(--mute)}.tot b{color:var(--ink)}.tot b.r{color:var(--hot)}
+.hero{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:14px;margin-top:22px}
+.hero-a{position:relative;overflow:hidden;border-radius:20px;padding:30px 30px 26px;color:#fff;background:linear-gradient(135deg,var(--navy),#2a44b8);min-height:220px;display:flex;flex-direction:column;justify-content:space-between}
+.hero-a .k{font-size:13px;opacity:.75}.hero-a .h{font-size:clamp(24px,3.2vw,32px);font-weight:700;line-height:1.3;margin-top:8px}.hero-a .s{font-size:14px;opacity:.8;margin-top:10px}
+.hero-a .art{position:absolute;right:24px;bottom:-8px;font-size:120px;line-height:1;opacity:.95;transform:rotate(-8deg)}
+.hero-a .dots{display:flex;gap:6px;margin-top:18px}.hero-a .dots i{width:18px;height:4px;border-radius:2px;background:#fff;opacity:.4}.hero-a .dots i:first-child{opacity:1}
+.hero-b{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.hero-b .k{font-size:13px;color:var(--mute)}.hero-b .h{font-size:17px;font-weight:700;line-height:1.45}.hero-b .h b{color:var(--acc)}
+.hero-b .row2{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);padding:8px 12px;border-radius:10px;background:var(--bg)}.hero-b .row2 b{color:var(--ink)}
+.btn{font:inherit;font-weight:700;font-size:15px;min-height:46px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer;width:100%;text-decoration:none;display:grid;place-items:center}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.promo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.pr{font:inherit;text-align:left;border:0;cursor:pointer;border-radius:20px;padding:22px 24px;min-height:120px;color:#fff;background:linear-gradient(135deg,#3182f6,#4e9bff);position:relative;overflow:hidden}
+.pr b{display:block;font-size:19px}.pr span{display:block;font-size:13px;opacity:.85;margin-top:4px;max-width:70%}.pr i{position:absolute;right:18px;bottom:6px;font-size:64px;font-style:normal;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.tile{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0;cursor:pointer;display:flex;flex-direction:column;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.tile .art{height:104px;display:grid;place-items:center;font-size:48px;background:var(--acc2)}
+.tile .tb{padding:12px 14px 14px}
+.tile.left{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.tile.zero{opacity:.6}
+.tile .nm{display:block;font-weight:700;font-size:15px;line-height:1.3}
+.tile .big{font-size:24px;font-weight:700;line-height:1.1;margin-top:6px}
+.tile .big small{font-size:13px;color:var(--mute);font-weight:400;margin-left:3px}
+.tile .st{font-size:13px;color:var(--mute)}.tile .st b{color:var(--hot);font-weight:700}.tile .st i{font-style:normal;color:var(--ok)}
+@media (max-width:760px){.hero,.promo{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hero-a .art{font-size:84px}.tile .art{height:80px;font-size:38px}}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.back{font:inherit;font-size:15px;min-height:44px;padding:0 14px 0 8px;border:0;background:transparent;color:var(--mute);cursor:pointer;margin-left:-8px}
+.ttl{font-size:clamp(26px,5vw,34px);font-weight:600;line-height:1.1;margin:4px 0 0}
+.path{font-size:14px;color:var(--mute);margin-top:6px;word-break:break-all}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stats div{padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.stats b{display:block;font-size:28px;font-weight:700;line-height:1.1;margin-top:4px}.stats span{font-size:13px;color:var(--mute)}
+.stats .r b{color:var(--hot)}.stats .o b{color:var(--ok)}
+h3.g{font-size:18px;margin:30px 2px 0;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:12px;overflow:hidden}
+.card.top{box-shadow:inset 4px 0 0 var(--acc)}
+.head{padding:16px 18px 12px}
+.head h4{margin:0;font-size:19px;line-height:1.35;font-weight:600}
+.meta{font-size:14px;color:var(--mute);margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 14px}
+.chk{margin:10px 0 0;padding:10px 12px 10px 30px;font-size:14px;background:var(--acc2);border-radius:10px}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;cursor:pointer;min-height:52px}
+summary::-webkit-details-marker{display:none}
+summary small{color:var(--mute);margin-left:6px;font-size:14px}
+.pill{font-size:14px;padding:3px 11px;border-radius:99px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.pill.todo{background:var(--acc);border-color:var(--acc);color:#fff}.pill.ok{color:var(--ok);border-color:currentColor}
+.body{padding:0 18px 16px}
+.body p{margin:0 0 10px;white-space:pre-wrap;font-size:16px;background:var(--bg);padding:12px;border-radius:8px}
+.cp{font:inherit;font-size:14px;font-weight:700;min-height:42px;padding:0 16px;border-radius:10px;border:0;background:var(--acc2);color:var(--acc);cursor:pointer}
+.cp.done{background:var(--acc);color:#fff}
+.ratio{font-size:30px;font-weight:500;line-height:1;white-space:nowrap;text-align:right}
+.ratio small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.foot{padding:12px 18px;border-top:1px solid var(--line);font-size:15px}
+.tabs{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:99px;border:1px solid var(--line)}
+.tabs button,.sw button{font:inherit;font-weight:700;font-size:14px;min-height:38px;padding:0 18px;border:0;border-radius:99px;background:transparent;color:var(--mute);cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg)}.tabs button b{color:var(--hot);margin-left:4px}.tabs button.on b{color:#ff8a95}
+.sw{display:flex;gap:6px;margin-top:18px}.sw button{border:1px solid var(--line);background:var(--card)}.sw button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mbtn{font:inherit;font-size:14px;width:100%;margin-top:18px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;justify-content:center;gap:8px;align-items:center;padding:0 18px}
+.mbtn span{color:var(--mute)}
+.bar{margin-top:14px}.bar .lb{display:flex;justify-content:space-between;font-size:15px}.bar .lb b{font-weight:500}
+.bar .tr{height:10px;border-radius:99px;background:var(--line);margin-top:4px;overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--ok)}
+.bar.mk .tr i{background:var(--ink)}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}.li:first-child{border:0}
+.li .t{font-size:16px;line-height:1.35}.dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.dot{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}.dot.y{color:var(--ok);border-color:currentColor}
+.fld{margin-top:10px}.fld .lb{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:4px}
+.fld .lb .cp{min-height:36px;font-size:14px;padding:0 12px}
+.warn{margin:8px 0 0;padding:8px 12px 8px 28px;font-size:14px;border-radius:10px;background:light-dark(#fff0f1,#2b1619);color:light-dark(#c2283a,#ff9aa5)}
+.okk{margin-top:8px;font-size:14px;color:var(--ok)}
+.bad{color:var(--hot);font-weight:700}
+.pill.todo{background:var(--acc)!important;border-color:var(--acc)!important}
+a{color:inherit}
+.empty{color:var(--mute);padding:20px 4px}
+.wrap.wide{max-width:1120px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}.kpi b{display:block;font-size:26px;font-weight:600;margin-top:4px;line-height:1.1}.kpi small{font-size:14px;font-weight:400;color:var(--mute);margin-left:2px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}.cp2{font:inherit;font-size:14px;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.cp2 small{color:var(--mute)}.cp2.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.cp2.on small{color:inherit;opacity:.7}
+.rsec{margin-top:34px}.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:12px}
+.cc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}.cc:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.cc-top{position:relative;height:96px;display:flex;align-items:center;justify-content:center}.cc-ic{font-size:44px;line-height:1}
+.cbadge{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#fff;color:#111;border:1px solid rgba(0,0,0,.08)}.cbadge.hot{background:var(--hot);color:#fff;border-color:var(--hot)}.cbadge.off{opacity:.6}
+.cval{position:absolute;top:10px;right:10px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#111;color:#fff}
+.cc-b{padding:12px 14px 8px;flex:1}.cc-cat{font-size:12px;color:var(--mute)}.cc-n{font-size:16px;font-weight:600;line-height:1.35;margin-top:2px}
+.cc-o{font-size:14px;color:var(--mute);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}.cc-m{font-size:12px;color:var(--mute);margin-top:6px}
+.cc-f{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}.cc-f b{color:var(--ink)}.cc-f .lo b{color:var(--ok)}
+@media (max-width:900px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-top{height:76px}.cc-ic{font-size:34px}}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.sc-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kb{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--acc2);color:var(--acc)}.kb.re{background:light-dark(#fff0f1,#2b1619);color:var(--hot)}.kb.im{background:light-dark(#eef8f3,#132a20);color:var(--ok)}
+.rg{font-size:12px;color:var(--mute);padding:3px 9px;border-radius:99px;background:var(--bg)}.dd{margin-left:auto;font-size:12px;font-weight:700;color:#fff;background:var(--hot);padding:3px 9px;border-radius:99px}.dd.w{background:var(--mute)}
+.sc-n{font-size:17px;font-weight:700;line-height:1.35;margin-top:4px}.sc-a{font-size:13px;color:var(--mute)}.sc-i{font-size:14px}.sc-i b{color:var(--acc)}
+.sc-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.sc-t span{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mute)}.sc-t b{display:block;font-size:15px;color:var(--ink)}
+.sc-f{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}.sc-f a{color:var(--acc);font-weight:700;text-decoration:none}
+.kb.buy{background:var(--acc);color:#fff}.kb.rent{background:light-dark(#e6f7ef,#132a20);color:var(--ok)}
+.sc.star{border-color:#f5b700;box-shadow:0 0 0 1px #f5b700 inset}.st8{margin-right:4px}
+.sc-note{font-size:13px;line-height:1.5;color:var(--mute);background:var(--bg);border-radius:10px;padding:8px 10px}.sc-note.hi{background:light-dark(#fff8e1,#2b2410);color:light-dark(#7a5a00,#ffd666)}
+.ev.dl{background:light-dark(#ffe9d6,#3a2512);color:light-dark(#a24b00,#ffb070)}
+.calw{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}.calh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px;gap:8px;flex-wrap:wrap}.calh span{display:flex;gap:6px}.calh i{font-style:normal}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.wd{text-align:center;font-size:12px;color:var(--mute);padding:4px 0}
+.cd{min-height:96px;border-radius:10px;background:var(--bg);padding:6px;display:flex;flex-direction:column;gap:3px;overflow:hidden}.cd.e{background:transparent}.cd.td{box-shadow:inset 0 0 0 2px var(--acc)}.dn{font-size:12px;font-weight:700}
+.ev{display:block;font-size:11px;line-height:1.35;padding:2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev.rc{background:var(--acc);color:#fff}.ev.an{background:var(--ok);color:#fff}.ev.ct{background:var(--line);color:var(--ink)}.more{font-size:11px;color:var(--mute)}
+.ag{font-size:11px;padding:1px 6px;border-radius:6px;color:#fff;background:var(--acc)}.ag.an{background:var(--ok)}.ag.ct{background:var(--mute)}
+@media (max-width:900px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.sgrid{grid-template-columns:1fr}.cd{min-height:64px;padding:4px}.ev{font-size:0;height:6px;padding:0}}
+.ch4grid{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;padding:0 14px 14px}
+.ch4{background:var(--bg);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ch4-h{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px}.ch4-h span{display:flex;gap:6px;align-items:center}.okb{font-size:12px;color:var(--ok)}
+.cov{position:relative;border-radius:10px;overflow:hidden;background:var(--card)}.cov img{display:block;width:100%;max-height:260px;object-fit:contain;background:#000}
+.cov-b{display:flex;gap:6px;padding:6px;background:var(--card)}.cov-b .cp{flex:1;text-align:center;text-decoration:none;display:grid;place-items:center}
+.cov-p{font-size:11px;color:var(--mute);padding:0 8px 6px;background:var(--card);overflow-wrap:anywhere}
+.cov.none{display:grid;place-items:center;height:80px;font-size:13px;color:var(--mute);border:1px dashed var(--line)}
+.cp.sm{min-height:30px;font-size:12px;padding:0 10px;border-radius:8px}.cp.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.f4{background:var(--card);border-radius:10px;padding:8px 10px}.f4-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);margin-bottom:4px}
+.f4-v{font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.f4.long .f4-v{max-height:240px;overflow:auto}
+.ch4 .warn{font-size:12px;margin:0}
+@media (max-width:1000px){.ch4grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.ch4grid{grid-template-columns:1fr}}
+a.cr{text-decoration:none;color:inherit}a.cr:hover{background:var(--bg)}a.cr .ratio{font-size:24px}
+.plain{margin-top:10px;padding:4px 16px;font-size:14px;line-height:1.9;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}.plain b{color:var(--ink)}.plain a{color:var(--ink)}
+</style></head><body>
+<div class="wrap" id="app">불러오는 중…</div>
+<script>
+{
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>n?Number(n).toLocaleString('ko-KR')+'원':'';
+const lnk=(u,t)=>/^https?:\/\//.test(u||'')?`<a href="${e(u)}" target="_blank" rel="noopener">${e(t)}</a>`:'';
+const TODO=['임시저장','준비됨'],DONE=['완료','올림'];
+const hint={'임시저장':'검수 후 발행','준비됨':'직접 올리기'};
+const pill=s=>`<span class="pill ${TODO.includes(s)?'todo':DONE.includes(s)?'ok':''}">${e(s||'대기')}</span>`;
+const chan=(label,c)=>{c=c||{};return `<details><summary><span>${e(label)}${hint[c.status]?`<small>${hint[c.status]}</small>`:''}</span>${pill(c.status)}</summary><div class="body">
+ ${c.file?`<div class="meta" style="margin:0 0 8px">📁 ${e(c.file)}</div>`:''}${c.text?`<p>${e(c.text)}</p><button class="cp" data-c="${e(c.text)}">문구 복사</button>`:'<div class="meta">아직 준비된 문구가 없어요.</div>'}</div></details>`};
+const seo=s=>s?.keyword?`<div class="meta" style="margin-top:6px"><span>🔑 <b style="color:var(--ink)">${e(s.keyword)}</b>${s.volume?` · 월 검색 ${e(Number(s.volume).toLocaleString('ko-KR'))}`:''}</span>${(s.sub||[]).length?`<span>보조: ${e(s.sub.join(', '))}</span>`:''}</div>`:'';
+const chk=a=>(a||[]).length?`<ul class="chk">${a.map(c=>`<li>${e(c)}</li>`).join('')}</ul>`:'';
+let D=null;
+const blog=id=>D.blogs.find(b=>b.id===id);
+const done=(it,b)=>DONE.includes(it.channels?.[b.main]?.status);
+const todo=it=>Object.values(it.channels||{}).some(c=>TODO.includes(c?.status));
+const warnN=(x,b)=>b.channels.reduce((s,[id])=>s+((audit(x,b,id)||[]).length),0);
+const cnt=(list,b)=>{const up=list.filter(x=>done(x,b)).length;return{all:list.length,up,left:list.length-up}};
+const CI={trip:'🧳',abroad:'✈️',food:'🍜',show:'🎭',cook:'🍳',home:'🛋️',info:'💡',hi:'👋',trend:'📈',literacy:'🧠',work:'🛠️',ux:'🎨',pm:'🗂️',inquiry:'📮',picks:'⭐',deco:'🛋️',item:'🧺',jupjup:'🏠',cal:'📅'};
+const tile=(hash,name,big,unit,st,cls,ic)=>`<button class="tile ${cls}" data-h="${e(hash)}"><span class="art">${ic||'📁'}</span><span class="tb"><span class="nm">${e(name)}</span><span class="big">${big}<small>${unit}</small></span><br><span class="st">${st}</span></span></button>`;
+const blogHome=b=>{const mine=(D.items||[]).filter(x=>x.blog===b.id),c=cnt(mine,b),ready=mine.filter(x=>!done(x,b)&&todo(x)).length;
+ const lib=[...mine,...(D.library||[]).filter(x=>x.blog===b.id)],mk=lib.filter(x=>made(x,b)).length;
+ const today=new Date().toLocaleDateString('sv'),hot=(D.camp2||[]).filter(x=>x[1]!=='rest'&&x[9]===today).length;
+ const ai=b.id==='ai',hm=b.id==='home',dl=b.id==='daily';
+ return `<div class="hero"><div class="hero-a"><div><div class="k">${e(b.name)} · 이번 주 작업</div>
+  <div class="h">${!c.all?'아직 글감이 없어요.<br>첫 글을 준비해 볼까요?':c.left?`남은 글 ${c.left}개,<br>지금 올릴 수 있는 글 ${ready}개`:'예정한 글을<br>모두 올렸어요'}</div>
+  <div class="s">PC 폴더 · ${e(b.folder)}</div></div><div class="dots"><i></i><i></i><i></i></div><span class="art">${ai?'🤖':hm?'🏡':'📸'}</span></div>
+  <div class="hero-b"><div><div class="k">블로그 바로가기</div><div class="h" style="margin-top:6px">올린 글 <b>${c.up}개</b><br>예정한 글 ${c.all}개</div></div>
+  <div class="row2"><span>지금 올릴 글</span><b>${ready}개</b></div>${dl?`<div class="row2"><span>체험단 오늘 마감</span><b>${hot}개</b></div>`:''}${hm?`<div class="row2"><span>접수 중 · 예정</span><b>매매 ${subsList().filter(x=>x.deal==='매매'&&x.re>=today).length} · 임대 ${subsList().filter(x=>x.deal==='임대'&&(!x.re||x.re>=today)).length}건</b></div><div class="row2"><span>⭐ 차익 기대 큰 곳</span><b>${subsList().filter(x=>x.star).length}건</b></div><div class="row2"><span>올리는 곳</span><b>띠아프 · 인스타 · 유튜브</b></div>`:''}
+  ${/^https?:/.test(b.url||'')?`<a class="btn" href="${e(b.url)}" target="_blank" rel="noopener">${hm?'인스타 find.nook 열기':'블로그 열기'}</a>`:''}</div></div>
+ <div class="kpi"><div><span>📝 예정</span><b>${c.all}<small>개</small></b></div><div><span>✅ 올림</span><b>${c.up}<small>개</small></b></div><div><span>⏳ 남음</span><b style="color:var(--hot)">${c.left}<small>개</small></b></div><div><span>🎬 ${e(b.mediaName)} 만듦</span><b>${mk}<small>/ ${lib.length}</small></b></div></div>
+ <div class="promo">${ai?`<button class="pr" data-h="picks"><b>이번 주 추천</b><span>${(D.picks||[]).length}개의 글감 중에서 골라요</span><i>⭐</i></button>`
+  :hm?`<button class="pr" data-h="c-home-cal"><b>청약 캘린더</b><span>줍줍·무순위 접수 일정을 한눈에</span><i>📅</i></button>`
+  :`<button class="pr" data-h="campaign"><b>체험단 찾기</b><span>집 근처 경쟁률 낮은 체험단 · 오늘 마감 ${hot}개</span><i>🎟️</i></button>`}
+  <button class="pr" data-h="m-${b.id}" style="background:linear-gradient(135deg,#1b64da,#3182f6)"><b>${e(b.mediaName)} 현황</b><span>${mk}/${lib.length} 만듦 · 채널별 업로드 확인</span><i>${ai?'🗞️':hm?'🎥':'🎬'}</i></button></div>
+ <section class="sec"><div class="sech"><h2>카테고리</h2>${hm?lnk(D.blogs[0]?.url,'띠아프 블로그 ↗'):lnk(b.url,'블로그 ↗')}</div><div class="grid">`+
+ b.cats.map(k=>{const l=mine.filter(x=>x.cat===k.id),n=cnt(l,b),t=l.some(todo);
+  if(hm&&(k.id==='jupjup'||k.id==='cal')&&D.subs){const S=subsList(),lv=S.filter(x=>x.re>=today),nx=lv.map(x=>x.rs).sort()[0];
+   return tile(`c-home-${k.id}`,k.name,k.id==='cal'?S.length:lv.length,k.id==='cal'?'건 일정':'건 접수 중·예정',nx?`가장 빠른 접수 <b>${nx.slice(5).replace('-','/')}</b>`:'예정된 접수 없음',lv.length?'left':'',CI[k.id])}
+  return tile(`c-${b.id}-${k.id}`,k.name,n.all,'개 예정',n.all?`올림 <i>${n.up}</i> · 남음 <b>${n.left}</b>${t?' · 할 일':''}`:'아직 없음',t?'left':n.all?'':'zero',CI[k.id])}).join('')+
+ (ai?tile('picks','이번 주 추천',(D.picks||[]).length,'개','글감 고르기','',CI.picks):'')+`</div></section>`};
+const TAB={daily:'일상',ai:'AI',home:'집',manage:'관리'};
+const top=t=>{const n={daily:(D.items||[]).filter(x=>x.blog==='daily'&&todo(x)).length,ai:(D.items||[]).filter(x=>x.blog==='ai'&&todo(x)).length,home:(D.items||[]).filter(x=>x.blog==='home'&&todo(x)).length,manage:(D.camp2||[]).filter(x=>x[1]!=='rest'&&x[9]===new Date().toLocaleDateString('sv')).length};
+ return `<header class="hdr"><div><h1><i>✎</i>블로그 작업실</h1><div class="upd">마지막 갱신 ${e(D.updated)}</div>${D.sample?'<div class="note">지금은 예시 데이터예요. 첫 예약 작업이 돌면 실제 결과로 바뀌어요.</div>':''}</div>
+ <nav class="tabs">${Object.keys(TAB).map(k=>`<button data-h="${k}" class="${k===t?'on':''}">${TAB[k]}${n[k]?`<b>${n[k]}</b>`:''}</button>`).join('')}</nav></header>`};
+const manage=s=>`<div class="sw"><button data-h="campaign" class="${s==='campaign'?'on':''}">체험단</button><button data-h="neighbor" class="${s==='neighbor'?'on':''}">이웃 추가</button></div>`+(s==='campaign'?camp():nb());
+const page=(title,sub,body,back)=>`<div style="margin-top:18px"><button class="back" data-h="${back}">← ${TAB[back]}</button><div class="ttl">${e(title)}</div>${sub}</div>${body}`;
+const SK=['n','reg','kind','addr','u','types','price','notice','rs','re','ann','con','mv','tel','src','deal','star','note','link'];
+const subsList=()=>(D.subs||[]).map(x=>{const o=Object.fromEntries(SK.map((k,i)=>[k,x[i]]));o.rs0=o.rs;if(!o.rs)o.rs=o.re;return o});
+let SF='전체';
+const subsView=cid=>{const today=new Date().toLocaleDateString('sv'),md=s=>s?s.slice(5).replace('-','/'):'',dd=s=>Math.round((new Date(s)-new Date(today))/864e5);
+ const L=subsList(),open=x=>!x.re||x.re>=today,wait=x=>x.re&&x.re<today&&x.ann>=today;
+ const kc=k=>/무순위/.test(k)?'mu':/불법/.test(k)?'re':'im';
+ const card=x=>{const st=!x.re?'<span class="dd w">공고 확인</span>':x.re>=today?(x.rs0&&x.rs0>today?`<span class="dd">D-${dd(x.rs0)}</span>`:`<span class="dd">${x.re===today?'오늘 마감':'마감 D-'+dd(x.re)}</span>`):`<span class="dd w">발표 ${md(x.ann)}</span>`;
+  return `<div class="sc ${x.star?'star':''}"><div class="sc-h"><span class="kb ${x.deal==='매매'?'buy':'rent'}">${e(x.deal==='매매'?'매매 · 분양':'임대')}</span><span class="rg">${e(x.reg)} · ${e(x.src)}</span>${st}</div>
+  <div class="sc-n">${x.star?'<span class="st8">⭐</span>':''}${e(x.n)}</div><div class="sc-a">${e(x.kind)} · 📍 ${e(x.addr)}</div>
+  ${x.u||x.price?`<div class="sc-i">${x.u?`<b>${x.u}세대</b> · `:''}${e(x.types)}</div>${x.price?`<div class="sc-i">💰 ${e(x.price)}</div>`:''}`:''}
+  ${x.note?`<div class="sc-note ${x.star?'hi':''}">${e(x.note)}</div>`:''}
+  <div class="sc-t">${x.rs0?`<span>접수<b>${md(x.rs0)}${x.re!==x.rs0?'~'+md(x.re):''}</b></span>`:x.re?`<span>마감<b>${md(x.re)}</b></span>`:'<span>접수<b>공고문</b></span>'}<span>발표<b>${x.ann?md(x.ann):'-'}</b></span><span>계약<b>${x.con?md(x.con):'-'}</b></span></div>
+  <div class="sc-f">${x.tel?`☎ ${e(x.tel)} · `:''}${x.mv?`입주 ${e(x.mv)} · `:''}${lnk(x.link,e(x.src)+' 공고 보기 ↗')}</div></div>`};
+ const sub=`<div class="path">${e(D.subsUpdated||'')} · 서울·경기 위주 · 자격 조건과 동·호수는 반드시 모집공고문을 확인하세요</div>`;
+ if(cid==='jupjup'){const f=L.filter(x=>SF==='전체'||(SF==='⭐'?x.star:x.deal===SF));
+  const pills=['전체','매매','임대','⭐'].map(k=>{const n=k==='전체'?L.length:L.filter(x=>k==='⭐'?x.star:x.deal===k).length;return `<button class="cp2 ${k===SF?'on':''}" data-sf="${k}">${k==='⭐'?'⭐ 차익 큰 곳':k==='매매'?'매매 · 분양':k} <small>${n}</small></button>`}).join('');
+  const sec=(t,l)=>l.length?`<h3 class="g">${t} <span style="color:var(--mute);font-weight:400">${l.length}</span></h3><div class="sgrid">${l.map(card).join('')}</div>`:'';
+  const by=(a,b)=>(a.re||'9').localeCompare(b.re||'9');
+  return page('청약 공고 · 줍줍',sub,
+   `<div class="kpi"><div><span>🏠 매매 · 분양</span><b>${L.filter(x=>x.deal==='매매'&&open(x)).length}<small>건 접수 중·예정</small></b></div><div><span>🔑 임대 · 청년주택</span><b>${L.filter(x=>x.deal==='임대'&&open(x)).length}<small>건</small></b></div><div><span>⭐ 차익 기대 큰 곳</span><b>${L.filter(x=>x.star).length}<small>건</small></b></div><div><span>⏳ 발표 대기</span><b>${L.filter(wait).length}<small>건</small></b></div></div>
+   <div class="pills">${pills}</div>`+
+   sec('⭐ 차익 기대가 큰 공고',f.filter(x=>x.star&&(open(x)||wait(x))))+
+   sec('매매 · 분양 — 접수 중 · 예정',f.filter(x=>!x.star&&x.deal==='매매'&&open(x)).sort(by))+
+   sec('임대 · 청년주택 — 접수 중 · 예정',f.filter(x=>x.deal==='임대'&&open(x)).sort(by))+
+   sec('접수 끝 · 당첨 발표 대기',f.filter(x=>!x.star&&wait(x)).sort((a,b)=>a.ann.localeCompare(b.ann)))+
+   '<div class="path" style="margin-top:20px">⭐ 기준: 언론 보도에서 분양가가 주변 시세·실거래보다 수억 원 낮다고 확인된 곳만 표시했어요. 시세는 바뀔 수 있으니 참고용으로만 보세요.</div>','home')}
+ return subsViewOld(cid)};
+const subsViewOld=cid=>{const today=new Date().toLocaleDateString('sv'),L=subsList(),md=s=>s?s.slice(5).replace('-','/'):'';
+ const dd=s=>Math.round((new Date(s)-new Date(today))/864e5),kc=k=>/무순위/.test(k)?'mu':/불법/.test(k)?'re':'im';
+ const live=L.filter(x=>x.re>=today).sort((a,b)=>a.rs.localeCompare(b.rs)),wait=L.filter(x=>x.re<today&&x.ann>=today).sort((a,b)=>a.ann.localeCompare(b.ann));
+ const link=`<a class="btn" style="width:auto;padding:0 18px;display:inline-grid;margin-top:12px" href="https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancListView.do" target="_blank" rel="noopener">청약홈에서 공고 보기 ↗</a>`;
+ const card=x=>`<div class="sc"><div class="sc-h"><span class="kb ${kc(x.kind)}">${e(x.kind)}</span><span class="rg">${e(x.reg)}</span>${x.re>=today?`<span class="dd">${x.rs<=today?'오늘 접수':'D-'+dd(x.rs)}</span>`:`<span class="dd w">발표 ${md(x.ann)}</span>`}</div>
+  <div class="sc-n">${e(x.n)}</div><div class="sc-a">📍 ${e(x.addr)}</div>
+  ${x.u?`<div class="sc-i"><b>${x.u}세대</b> · ${e(x.types)}</div><div class="sc-i">💰 ${e(x.price)}</div>`:''}
+  <div class="sc-t"><span>접수<b>${md(x.rs)}${x.re!==x.rs?'~'+md(x.re):''}</b></span><span>발표<b>${md(x.ann)}</b></span>${x.con?`<span>계약<b>${md(x.con)}</b></span>`:''}</div>
+  ${x.tel?`<div class="sc-f">☎ ${e(x.tel)}${x.mv?` · 입주 ${e(x.mv)}`:''}</div>`:''}</div>`;
+ const sub=`<div class="path">${e(D.subsUpdated||'')} · 자격 조건과 동·호수는 반드시 모집공고문을 확인하세요</div>${link}`;
+ if(cid==='jupjup')return page('청약 공고 · 줍줍',sub,
+  `<div class="kpi"><div><span>📝 접수 중·예정</span><b>${live.length}<small>건</small></b></div><div><span>⏳ 발표 대기</span><b>${wait.length}<small>건</small></b></div><div><span>🏙️ 수도권</span><b>${[...live,...wait].filter(x=>/서울|경기|인천/.test(x.reg)).length}<small>건</small></b></div><div><span>🏠 공급 세대</span><b>${live.reduce((s,x)=>s+(x.u||0),0)}<small>세대</small></b></div></div>`+
+  (live.length?`<h3 class="g">접수 중 · 예정 ${live.length}</h3><div class="sgrid">${live.map(card).join('')}</div>`:'<div class="empty">지금 접수 중인 공고가 없어요.</div>')+
+  (wait.length?`<h3 class="g">접수 끝 · 당첨 발표 대기 ${wait.length}</h3><div class="sgrid">${wait.map(card).join('')}</div>`:''),'home');
+ const base=new Date(today),y=base.getFullYear(),m=base.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ const ev={};const add=(d,t,x)=>{if(!d)return;(ev[d]=ev[d]||[]).push([t,x])};
+ L.forEach(x=>{if(!x.rs0)add(x.re,'dl',x);else for(let t=new Date(x.rs0);t<=new Date(x.re);t.setDate(t.getDate()+1))add(t.toLocaleDateString('sv'),'rc',x);add(x.ann,'an',x);add(x.con,'ct',x)});
+ const lab={rc:'접수',dl:'마감',an:'발표',ct:'계약'};let cells='';for(let i=0;i<first;i++)cells+='<div class="cd e"></div>';
+ for(let d=1;d<=days;d++){const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,l=ev[k]||[];
+  cells+=`<div class="cd ${k===today?'td':''}"><span class="dn">${d}</span>${l.slice(0,4).map(([t,x])=>`<span class="ev ${t}" title="${e(lab[t]+' · '+x.n)}">${lab[t]} ${e(x.n)}</span>`).join('')}${l.length>4?`<span class="more">+${l.length-4}</span>`:''}</div>`}
+ const agenda=Object.keys(ev).filter(k=>k>=today).sort().map(k=>`<div class="li"><div><div class="t">${md(k)} (${'일월화수목금토'[new Date(k).getDay()]})</div><div class="meta">${ev[k].map(([t,x])=>`<span><b class="ag ${t}">${lab[t]}</b> ${e(x.n)} · ${e(x.reg)}</span>`).join('')}</div></div></div>`).join('');
+ return page('청약 캘린더',sub,`<div class="calw"><div class="calh">${y}년 ${m+1}월<span><i class="ev rc">접수</i><i class="ev dl">임대 마감</i><i class="ev an">발표</i><i class="ev ct">계약</i></span></div><div class="calg">${[...'일월화수목금토'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div></div>
+  <h3 class="g">다가오는 일정</h3><div class="card">${agenda||'<div class="empty">다가오는 일정이 없어요.</div>'}</div>`,'home')};
+const catView=(bid,cid)=>{if(bid==='home'&&(cid==='jupjup'||cid==='cal')&&D.subs)return subsView(cid);const b=blog(bid),k=b?.cats.find(x=>x.id===cid);if(!k)return blogHome(blog('daily'));
+ const l=(D.items||[]).filter(x=>x.blog===bid&&x.cat===cid),n=cnt(l,b);
+ const card=x=>`<article class="card ${todo(x)?'top':''}"><div class="head"><h4>${e(x.title)}</h4><div class="meta"><span>${e(x.date)}</span><span>📁 ${e(x.folder)}</span>${lnk(x.resource,'자료실 자료')}</div>${seo(x.seo)}${chk(x.check)}</div><div class="ch4grid" style="--n:${b.channels.length}">${b.channels.map(([id,lb])=>chanCol(x,b,id,lb)).join('')}</div></article>`;
+ const left=l.filter(x=>!done(x,b)),up=l.filter(x=>done(x,b));
+ return page(`${b.name} · ${k.name}`,`<div class="path">PC 폴더: ${e(b.folder)}/${e(k.name)}/</div>`,
+ `<div class="stats"><div><b>${n.all}</b><span>예정</span></div><div class="o"><b>${n.up}</b><span>올림</span></div><div class="r"><b>${n.left}</b><span>남음</span></div></div>`+
+ (l.length?'':'<div class="empty">아직 글감이 없어요. 위 폴더에 주제 폴더를 만들어 사진을 넣어주세요.</div>')+
+ (left.length?`<h3 class="g">아직 안 올린 글 ${left.length}</h3>${left.map(card).join('')}`:'')+
+ (up.length?`<h3 class="g">올린 글 ${up.length}</h3>${up.map(card).join('')}`:''),bid)};
+const picks=()=>{const b=blog('ai'),a=D.picks||[];const cn=id=>b.cats.find(k=>k.id===id)?.name||'';
+ return page('이번 주 추천',`<div class="path">고른 건 채팅으로 알려주세요. ${lnk(b.site,'그린 AI Lab 자료실 ↗')}</div>`,
+ a.length?a.map(x=>`<article class="card"><div class="head"><h4>${e(x.title)}</h4><div class="meta"><span>${e(cn(x.cat))}</span><span>${e(x.why)}</span>${lnk(x.link,'출처')}</div><div style="margin-top:6px;font-size:16px">${e(x.summary)}</div></div></article>`).join(''):'<div class="empty">이번 주 추천이 아직 없어요.</div>','ai')};
+const campOld=()=>{const a=D.campaigns||[],rt=x=>x.slots?x.applicants/x.slots:9;
+ const today=new Date().toLocaleDateString('sv'),dl=a.filter(x=>x.group!=='later').map(x=>x.deadline).sort()[0]||'',last=a.map(x=>x.deadline).sort().pop()||'';
+ const G=[['near','집 근처 · 강남 송파 강동 분당 용인 수원 하남 의왕 안양'],['seoul','서울 다른 지역'],['ship','배송·전화 · 어디서나'],['later','마감 며칠 남은 근처 추천']];
+ const row=x=>`<a class="li cr" href="${/^https?:\/\//.test(x.link||'')?e(x.link):'#'}" target="_blank" rel="noopener"><div><div class="t">${e(x.name)}</div><div class="meta"><span>${e(x.area)}</span><span>${e(x.site)}</span><span>${e(x.ch)}</span>${x.group==='later'?`<span>마감 ${e(x.deadline.slice(5).replace('-','/'))}</span>`:''}</div><div class="meta">${e(x.offer)}${x.why?` · ${e(x.why)}`:''}</div></div><div class="ratio">${rt(x).toFixed(1)}<small>${e(x.applicants)}/${e(x.slots)}명</small></div></a>`;
+ const top=G.map(([g,lb])=>{const l=a.filter(x=>x.group===g).sort((x,y)=>rt(x)-rt(y));return l.length?`<h3 class="g">${e(lb)} <span style="color:var(--mute);font-weight:400">${l.length}</span></h3><div class="card">${l.map(row).join('')}</div>`:''}).join('');
+ const cats=[...new Set((D.sites||[]).map(s=>s[2]))];
+ const plain=cats.map(c=>`<p><b>${e(c)}</b><br>${(D.sites||[]).filter(s=>s[2]===c).map(s=>`${e(s[0])} · ${lnk(s[1],s[1].replace(/^https?:\/\/(www\.)?/,''))}`).join('<br>')}</p>`).join('');
+ return `<div class="path">${dl?`${e(dl.slice(5).replace('-','/'))} 마감 · `:''}경쟁률(신청÷모집) 낮은 순 · 누르면 신청 페이지로 가요 · ${e(D.campaignsUpdated||'')}</div>`+
+ (dl&&dl<today?`<div class="warn" style="list-style:none;padding-left:12px">${last<today?'마감일이 모두 지난 목록이에요.':'위쪽 오늘 마감분은 지났어요. 아래 \'마감 며칠 남은\' 목록을 보세요.'} 새로 모아 달라고 해주세요.</div>`:'')+
+ (a.length?top:'<div class="empty">추천할 체험단이 아직 없어요.</div>')+
+ `<h3 class="g">체험단 사이트 전체 ${(D.sites||[]).length}곳</h3><div class="plain">${plain}</div>`};
+let CF='전체';
+const CAT={'맛집':['🍲','#fff1e6'],'카페·디저트':['🍰','#fdf0f4'],'술집·바':['🍸','#efeefe'],'뷰티':['💇','#fdeef7'],'운동':['🏋️','#e9f7ef'],'체험·클래스':['🎨','#eaf4fe'],'상담·운세':['🔮','#f3edfd'],'기타':['🎁','#f1f2f4']};
+const REG=[['gs','강남 · 서초'],['se','서울 동남권','송파 · 강동'],['bd','분당 · 판교'],['gg','경기 동남권','성남 · 하남 · 용인 · 수원 · 이천 · 여주'],['rest','그 외 지역','15만원 이상이면서 경쟁률 낮은 것만']];
+const camp=()=>{if(!D.camp2)return campOld();
+ const K=['n','r','c','o','s','ch','a','m','v','due','rv','u','loc'];const all=D.camp2.map(x=>Object.fromEntries(K.map((k,i)=>[k,x[i]])));
+ const today=new Date().toLocaleDateString('sv'),dd=s=>Math.round((new Date(s)-new Date(today))/864e5),md=s=>s.slice(5).replace('-','/');
+ const rt=x=>x.m?x.a/x.m:9,won=v=>v>=10000?(v%10000?(v/10000).toFixed(1):v/10000)+'만원':'';
+ const list=all.filter(x=>CF==='전체'||x.c===CF);
+ const live=all.filter(x=>dd(x.due)>=0),rv=all.map(x=>x.rv).filter(v=>/^\d{4}-/.test(v||'')).sort();
+ const card=x=>{const [ic,bg]=CAT[x.c]||CAT['기타'],d=dd(x.due),r=rt(x);
+  const badge=d<0?'<span class="cbadge off">모집 끝</span>':d===0?'<span class="cbadge hot">오늘 마감</span>':`<span class="cbadge">D-${d}</span>`;
+  const rvTxt=x.rv?(/^\d{4}-/.test(x.rv)?`리뷰 ${md(x.rv)}까지`:`리뷰 ${e(x.rv)}`):'리뷰 마감은 페이지 확인';
+  return `<a class="cc" href="${/^https?:/.test(x.u||'')?e(x.u):'#'}" target="_blank" rel="noopener">
+  <div class="cc-top" style="background:${bg}"><span class="cc-ic">${ic}</span>${badge}${x.v>=100000?`<span class="cval">${won(x.v)}</span>`:''}</div>
+  <div class="cc-b"><div class="cc-cat">${e(x.c)} · ${e(x.loc)}</div><div class="cc-n">${e(x.n)}</div><div class="cc-o">${e(x.o)}</div>
+  <div class="cc-m">${e(x.s)} · ${e(x.ch)}</div></div>
+  <div class="cc-f"><span class="${r<=.2?'lo':''}"><b>${x.a}</b>/${x.m}명 신청</span><span>${rvTxt}</span></div></a>`};
+ const pills=['전체',...Object.keys(CAT)].map(c=>{const n=c==='전체'?all.length:all.filter(x=>x.c===c).length;return n?`<button class="cp2 ${c===CF?'on':''}" data-cf="${e(c)}">${e(c)} <small>${n}</small></button>`:''}).join('');
+ const sec=REG.map(([g,lb,sub])=>{const l=list.filter(x=>x.r===g).sort((p,q)=>(dd(p.due)-dd(q.due))||(rt(p)-rt(q))||(q.v-p.v));
+  return l.length?`<section class="rsec"><div class="sech"><h2>${e(lb)}</h2><span class="tot">${sub?e(sub)+' · ':''}${l.length}개</span></div><div class="cgrid">${l.map(card).join('')}</div></section>`:''}).join('');
+ const cats=[...new Set((D.sites||[]).map(s=>s[2]))];
+ const plain=cats.map(c=>`<p><b>${e(c)}</b><br>${(D.sites||[]).filter(s=>s[2]===c).map(s=>`${e(s[0])} · ${lnk(s[1],s[1].replace(/^https?:\/\/(www\.)?/,''))}`).join('<br>')}</p>`).join('');
+ return `<div class="path">${e(D.campaignsUpdated||'')} · 모집 마감 빠른 순 → 경쟁률 낮은 순 · 카드를 누르면 신청 페이지로 가요</div>
+ ${live.length?'':'<div class="warn" style="list-style:none;padding-left:12px">모집 마감이 모두 지난 목록이에요. 새로 모아 달라고 해주세요.</div>'}
+ <div class="kpi"><div><span>👥 전체</span><b>${all.length}<small>개</small></b></div><div><span>⏰ 오늘 마감</span><b>${all.filter(x=>dd(x.due)===0).length}<small>개</small></b></div><div><span>🙋 신청자 0명</span><b>${all.filter(x=>x.a===0).length}<small>개</small></b></div><div><span>📝 가장 빠른 리뷰 마감</span><b>${rv[0]?md(rv[0]):'-'}</b></div></div>
+ <div class="pills">${pills}</div>${sec||'<div class="empty">이 종류는 없어요.</div>'}
+ <h3 class="g">체험단 사이트 전체 ${(D.sites||[]).length}곳</h3><div class="plain">${plain}</div>`};
+const nb=()=>{const a=D.neighbors||[];
+ return '<div class="path">복사해서 직접 붙여넣어 주세요. 자동 등록은 하지 않아요.</div>'+(a.length?D.blogs.map(b=>{const g=a.filter(x=>x.account===b.name);return g.length?`<h3 class="g">${e(b.name)}</h3>`+g.map(x=>`<article class="card"><div class="head"><h4>${e(x.blog)}</h4><div class="meta">${lnk(x.link,'블로그')}${lnk(x.post,'댓글 달 글')}</div></div>${chan('댓글',{status:'준비됨',text:x.comment})}${chan('서이추 메시지',{status:'준비됨',text:x.message})}</article>`).join(''):''}).join(''):'<div class="empty">이웃 후보가 아직 없어요.</div>')};
+const app=document.getElementById('app');
+const media=b=>b.channels.filter(([id])=>(b.media||[]).includes(id));
+const made=(x,b)=>media(b).some(([id])=>['준비됨','완료','올림'].includes(x.channels?.[id]?.status)||x.channels?.[id]?.file);
+const upd=(x,id)=>DONE.includes(x.channels?.[id]?.status);
+const mBtn=b=>{const all=[...(D.items||[]),...(D.library||[])].filter(x=>x.blog===b.id),mk=all.filter(x=>made(x,b)).length;
+ return `<button class="mbtn" data-h="m-${b.id}">${e(b.mediaName)} 현황 모두 보기 →<span>${mk}/${all.length} 만듦</span></button>`};
+const mView=(bid,f)=>{const b=blog(bid);if(!b)return '';const ms=media(b);
+ const all=[...(D.items||[]),...(D.library||[])].filter(x=>x.blog===bid);
+ const mk=all.filter(x=>made(x,b)),no=all.filter(x=>!made(x,b)),wait=mk.filter(x=>ms.some(([id])=>!upd(x,id))),fin=mk.filter(x=>ms.every(([id])=>upd(x,id)));
+ const pct=(n,d)=>d?Math.round(n/d*100):0;
+ const bars=`<div class="bar mk"><div class="lb"><span>${e(b.mediaName)} 만듦</span><b>${mk.length} / ${all.length}</b></div><div class="tr"><i style="width:${pct(mk.length,all.length)}%"></i></div></div>`+
+  ms.map(([id,lb])=>{const n=all.filter(x=>upd(x,id)).length;return `<div class="bar"><div class="lb"><span>${e(lb)} 업로드</span><b>${n} / ${all.length}</b></div><div class="tr"><i style="width:${pct(n,all.length)}%"></i></div></div>`}).join('');
+ const cn=id=>b.cats.find(k=>k.id===id)?.name||'';
+ const row=x=>`<div class="li"><div><div class="t">${e(x.title)}</div><div class="meta"><span>${e(cn(x.cat))}</span><span>${e(x.date)}</span>${lnk(x.url,'글 ↗')}</div></div><div class="dots">${ms.map(([id,lb])=>`<span class="dot ${upd(x,id)?'y':''}">${e(lb.split(' ').pop())} ${upd(x,id)?'✓':'—'}</span>`).join('')}</div></div>`;
+ const F={no:['아직 안 만듦',no],wait:['업로드 대기',wait],fin:['업로드 완료',fin]};f=F[f]?f:'no';
+ const list=F[f][1];
+ return page(`${b.name} · ${b.mediaName} 현황`,`<div class="path">채널을 누르면 제목·내용·태그와 검수 결과가 보여요</div>`,
+ `<div class="stats"><div><b>${all.length}</b><span>전체 글</span></div><div class="o"><b>${mk.length}</b><span>만듦</span></div><div class="r"><b>${no.length}</b><span>안 만듦</span></div></div>
+ <div class="card" style="padding:4px 18px 18px">${bars}</div>
+ <div class="sw">${Object.entries(F).map(([k,[lb,a]])=>`<button data-h="m-${bid}-${k}" class="${k===f?'on':''}">${lb} ${a.length}</button>`).join('')}</div>`+
+ (f!=='no'?list.map(x=>`<article class="card ${f==='wait'?'top':''}"><div class="head"><h4>${e(x.title)}</h4><div class="meta"><span>${e(cn(x.cat))}</span><span>📁 ${e(x.folder||'')}</span></div>${seo(x.seo)}</div>${ms.map(([id,lb])=>chanX(x,b,id,lb)).join('')}</article>`).join('')
+  :list.length?`<div class="card">${list.map(row).join('')}</div>`:'')+
+ (list.length?'':'<div class="empty">해당하는 글이 없어요.</div>')+
+ (f==='no'&&no.length?`<div class="path" style="margin-top:12px">예전 글은 담당 직원이 하루 몇 개씩 오래된 순으로 ${e(b.mediaName)}를 만들어 채워 나가요.</div>`:''),bid)};
+const big=s=>{s=String(s||'').replace(/#\S+|\s+/g,'');const g=new Set();for(let i=0;i<s.length-1;i++)g.add(s.slice(i,i+2));return g};
+const sim=(a,b,mx)=>{const A=big(a),B=big(b);if(!A.size||!B.size)return 0;let n=0;for(const x of A)if(B.has(x))n++;return n/(mx?Math.max:Math.min)(A.size,B.size)};
+const tagN=s=>(String(s||'').match(/#[^\s#]+/g)||[]).length;
+const audit=(x,b,id)=>{const c=x.channels?.[id]||{},r=(b.rules||{})[id]||{},w=[];
+ if(!c.title&&!c.text)return null;
+ const tl=[...String(c.title||'')].length;
+ if(r.titleMax&&tl>r.titleMax)w.push(`제목이 ${tl}자예요 (권장 ${r.titleMax}자 이내)`);
+ const tn=tagN(c.tags);if(r.tags&&(tn<r.tags[0]||tn>r.tags[1]))w.push(`태그 ${tn}개 (권장 ${r.tags[0]}~${r.tags[1]}개)`);
+ for(const [o,ol] of b.channels){if(o===id)continue;const d=x.channels?.[o];if(!d)continue;
+  if(c.title&&d.title&&(c.title.trim()===d.title.trim()||sim(c.title,d.title)>.8))w.push(`제목이 ${ol}와 거의 같아요`);
+  if(c.text&&d.text&&sim(c.text,d.text,1)>.5)w.push(`내용이 ${ol}와 ${Math.round(sim(c.text,d.text,1)*100)}% 비슷해요`)}
+ return w};
+const fld=(lb,v,extra)=>v?`<div class="fld"><div class="lb"><span>${lb}${extra||''}</span><button class="cp" data-c="${e(v)}">복사</button></div><p>${e(v)}</p></div>`:'';
+// 한 채널을 접지 않고 세로 칸으로: 표지 → 제목 → 내용 → 태그, 칸마다 복사 버튼
+const chanCol=(x,b,id,label)=>{const c=x.channels?.[id]||{},w=audit(x,b,id),r=(b.rules||{})[id]||{},tl=[...String(c.title||'')].length;
+ const badge=w==null?'':w.length?`<span class="bad">⚠ ${w.length}</span>`:'<span class="okb">✓ 검수</span>';
+ const cov=/^(covers\/|https?:)/.test(c.cover||'')?`<div class="cov"><img src="${e(c.cover)}" alt="${e(label)} 표지" loading="lazy"><div class="cov-b"><button class="cp sm" data-img="${e(c.cover)}">표지 복사</button><button class="cp sm ghost" data-dl="${e(c.cover)}" data-fn="${e(String(x.title).replace(/[\\/:*?"<>|]/g,'')+'_'+label.replace(/\s/g,''))}.png">다운로드</button></div><div class="cov-p">📁 ${e(x.folder)}/표지/${e({blog:'블로그',clip:'블로그클립',insta:'인스타릴스',youtube:'유튜브쇼츠'}[id]||id)}.png</div></div>`:'<div class="cov none">표지 없음</div>';
+ const f=(lb,v,ex,cls)=>v?`<div class="f4 ${cls||''}"><div class="f4-h"><span>${lb}${ex||''}</span><button class="cp sm" data-c="${e(v)}">복사</button></div><div class="f4-v">${e(v)}</div></div>`:'';
+ return `<section class="ch4"><div class="ch4-h"><b>${e(label)}</b><span>${badge}${pill(c.status)}</span></div>${cov}
+ ${w==null?'<div class="meta">아직 준비된 문구가 없어요.</div>':(w.length?`<ul class="warn">${w.map(s=>`<li>${e(s)}</li>`).join('')}</ul>`:'')+
+ f(r.titleLabel||'제목',c.title,c.title?` · ${tl}자`:'')+f('내용',c.text,'','long')+f('태그',c.tags,` · ${tagN(c.tags)}개`)}</section>`};
+const chanX=(x,b,id,label)=>{const c=x.channels?.[id]||{},w=audit(x,b,id),r=(b.rules||{})[id]||{};
+ const tl=[...String(c.title||'')].length;
+ const badge=w==null?'':w.length?` <span class="bad">⚠ ${w.length}</span>`:' <small style="color:var(--ok)">✓ 검수</small>';
+ return `<details><summary><span>${e(label)}${hint[c.status]?`<small>${hint[c.status]}</small>`:''}${badge}</span>${pill(c.status)}</summary><div class="body">
+ ${c.file?`<div class="meta" style="margin:0 0 4px">📁 ${e(c.file)}</div>`:''}
+ ${w==null?'<div class="meta">아직 준비된 문구가 없어요.</div>':(w.length?`<ul class="warn">${w.map(s=>`<li>${e(s)}</li>`).join('')}</ul>`:'<div class="okk">✓ 제목·내용이 다른 채널과 겹치지 않고 기준에 맞아요</div>')+
+ fld(r.titleLabel||'제목',c.title,c.title?` · ${tl}자`:'')+fld('내용',c.text)+fld('태그',c.tags,` · ${tagN(c.tags)}개`)}</div></details>`};
+const show=()=>{if(!D)return;const h=location.hash.slice(1);let m,t,body;
+ if(m=h.match(/^c-([a-z]+)-([a-z]+)$/)){t=m[1];body=catView(m[1],m[2])}
+ else if(m=h.match(/^m-([a-z]+)(?:-([a-z]+))?$/)){t=m[1];body=mView(m[1],m[2])}
+ else if(h==='picks'){t='ai';body=picks()}
+ else if(h==='campaign'||h==='neighbor'||h==='manage'){t='manage';body=manage(h==='neighbor'?'neighbor':'campaign')}
+ else{t=h==='ai'||h==='home'?h:'daily';body=blogHome(blog(t))+mBtn(blog(t))}
+ app.classList.toggle('wide',t==='manage');app.innerHTML=top(t)+`<div style="margin-top:8px">${body}</div>`};
+addEventListener('hashchange',show);
+app.addEventListener('click',async ev=>{const f=ev.target.closest('[data-cf]');if(f){CF=f.dataset.cf;show();return}
+ const sf=ev.target.closest('[data-sf]');if(sf){SF=sf.dataset.sf;show();return}
+ const t=ev.target.closest('[data-h]');if(t){location.hash=t.dataset.h;scrollTo(0,0);return}
+ const dlb=ev.target.closest('[data-dl]');if(dlb){const o=dlb.dataset.orig||(dlb.dataset.orig=dlb.textContent);const say=(t,ms)=>{dlb.textContent=t;setTimeout(()=>{dlb.textContent=o},ms||2500)};
+  try{const dl=window.claude?await window.claude.use('downloads'):null;if(!dl){const a=document.createElement('a');a.href=dlb.dataset.dl;a.download=dlb.dataset.fn;document.body.appendChild(a);a.click();a.remove();return say('저장됨')}
+   const blob=await (await fetch(dlb.dataset.dl)).blob();await dl.save({filename:dlb.dataset.fn,data:blob});say('저장됨')}
+  catch(err){say(err?.code==='declined'?'취소됨':err?.code==='rate_limited'?'잠시 후 다시':'저장 실패 · 폴더 PNG 사용',3500)}return}
+ const b=ev.target.closest('button.cp');if(!b)return;const orig=b.dataset.orig||(b.dataset.orig=b.textContent);
+ try{if(b.dataset.img){const bl=await (await fetch(b.dataset.img)).blob();await navigator.clipboard.write([new ClipboardItem({[bl.type||'image/png']:bl})])}
+  else await navigator.clipboard.writeText(b.dataset.c);
+  b.textContent='복사됨';b.classList.add('done');setTimeout(()=>{b.textContent=orig;b.classList.remove('done')},1500)}
+ catch(_){b.textContent=b.dataset.img?'복사 막힘 · 아래 폴더의 PNG 사용':'길게 눌러 복사';setTimeout(()=>{b.textContent=orig},3000)}});
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;show()}).catch(()=>{app.textContent='데이터를 불러오지 못했어요.'});
+}
+</script></body></html>
