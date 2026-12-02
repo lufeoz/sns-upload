@@ -27,7 +27,7 @@ function dateOnly(value) {
   return m ? `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}` : '';
 }
 function lastDate(text='') {
-  const matches = [...String(text).matchAll(/20\\d{2}[.\\-/년 ]+\\s*\\d{1,2}[.\\-/월 ]+\\s*\\d{1,2}/g)].map(m=>dateOnly(m[0])).filter(Boolean);
+  const matches = [...String(text).matchAll(/20\d{2}[.\-/년 ]+\s*\d{1,2}[.\-/월 ]+\s*\d{1,2}/g)].map(m=>dateOnly(m[0])).filter(Boolean);
   return matches.at(-1) || '';
 }
 function category(title) {
@@ -120,7 +120,7 @@ async function collectCareerday() {
     const url = `https://www.careerday.jobs${m[2]}`;
     const title = clean(m[3]);
     const around = html.slice(Math.max(0,m.index-500),Math.min(html.length,m.index+m[0].length+900));
-    const publication = around.match(/(?:datePublished|publishedAt|createdAt|date_published|created_at|등록일|게시일|작성일)[^0-9]{0,40}(20\\d{2}[.\\-/년 ]+\\s*\\d{1,2}[.\\-/월 ]+\\s*\\d{1,2})/i);
+    const publication = around.match(/(?:datePublished|publishedAt|createdAt|date_published|created_at|등록일|게시일|작성일)[^0-9]{0,40}(20\d{2}[.\-/년 ]+\s*\d{1,2}[.\-/월 ]+\s*\d{1,2})/i);
     const published = publication ? dateOnly(publication[1]) : '';
     if (published !== today) continue; // Only include explicit same-day publication metadata.
     const item = makeJob({title,url,source:'커리어데이',published,description:clean(around),due:deadline(around)});
