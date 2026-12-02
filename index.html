@@ -142,6 +142,10 @@ a{color:inherit}
 @media (max-width:640px){.ch4grid{grid-template-columns:1fr}}
 a.cr{text-decoration:none;color:inherit}a.cr:hover{background:var(--bg)}a.cr .ratio{font-size:24px}
 .plain{margin-top:10px;padding:4px 16px;font-size:14px;line-height:1.9;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}.plain b{color:var(--ink)}.plain a{color:var(--ink)}
+.jb{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;min-width:0}.jb:hover{border-color:var(--acc)}
+.jb-top{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.jb-d{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink)}.jb-d.hot{background:var(--hot);color:#fff}.jb-d.soon{background:var(--acc);color:#fff}
+.jb-tag{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.jb-tag.near{border-color:var(--acc);color:var(--acc)}
+.jb-t{font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.jb-o{font-size:13px;color:var(--mute)}.jb-m{font-size:12px;color:var(--mute);line-height:1.6;margin-top:auto}.jb-m b{color:var(--ink);font-weight:600}
 </style></head><body>
 <div class="wrap" id="app">불러오는 중…</div>
 <script>
@@ -185,8 +189,29 @@ const blogHome=b=>{const mine=(D.items||[]).filter(x=>x.blog===b.id),c=cnt(mine,
    return tile(`c-home-${k.id}`,k.name,k.id==='cal'?S.length:lv.length,k.id==='cal'?'건 일정':'건 접수 중·예정',nx?`가장 빠른 접수 <b>${nx.slice(5).replace('-','/')}</b>`:'예정된 접수 없음',lv.length?'left':'',CI[k.id])}
   return tile(`c-${b.id}-${k.id}`,k.name,n.all,'개 예정',n.all?`올림 <i>${n.up}</i> · 남음 <b>${n.left}</b>${t?' · 할 일':''}`:'아직 없음',t?'left':n.all?'':'zero',CI[k.id])}).join('')+
  (ai?tile('picks','이번 주 추천',(D.picks||[]).length,'개','글감 고르기','',CI.picks):'')+`</div></section>`};
-const TAB={daily:'일상',ai:'AI',home:'집',manage:'관리'};
-const top=t=>{const n={daily:(D.items||[]).filter(x=>x.blog==='daily'&&todo(x)).length,ai:(D.items||[]).filter(x=>x.blog==='ai'&&todo(x)).length,home:(D.items||[]).filter(x=>x.blog==='home'&&todo(x)).length,manage:(D.camp2||[]).filter(x=>x[1]!=='rest'&&x[9]===new Date().toLocaleDateString('sv')).length};
+const TAB={daily:'일상',ai:'AI',home:'집',work:'일',manage:'관리'};
+let WF='전체';
+const JK={ai:'AI 활용 교육',auto:'업무자동화',design:'디자인·영상'};
+const work=()=>{const today=new Date().toLocaleDateString('sv'),dd=s=>s?Math.round((new Date(s)-new Date(today))/864e5):9999,md=s=>s?s.slice(5).replace('-','/'):'';
+ const all=(D.jobs||[]).filter(x=>dd(x.due)>=0);
+ const F={'전체':x=>1,'기관·학교':x=>x.g,'강남 근처':x=>x.near,'온라인':x=>x.on,'AI 활용 교육':x=>x.k==='ai','업무자동화':x=>x.k==='auto','디자인·영상':x=>x.k==='design'};
+ if(!F[WF])WF='전체';
+ const srt=(a,b)=>(dd(a.due)-dd(b.due))||String(b.po).localeCompare(String(a.po));
+ const list=all.filter(x=>!x.g).filter(F[WF]).sort(srt),inst=all.filter(x=>x.g).filter(F[WF]).sort(srt);
+ const GI={'청소년·학교':'🏫','시니어·주민':'👵','지역·여성':'🏢','청년':'🧑'};
+ const dl=x=>{const n=dd(x.due);return n===9999?'<span class="jb-d">상시</span>':n===0?'<span class="jb-d hot">오늘 마감</span>':`<span class="jb-d ${n<=7?'hot':n<=14?'soon':''}">D-${n}</span>`};
+ const card=x=>`<a class="jb" href="${e(x.u)}" target="_blank" rel="noopener"><div class="jb-top">${dl(x)}${x.near?'<span class="jb-tag near">강남 근처</span>':''}${x.on?'<span class="jb-tag near">온라인</span>':''}${x.g?`<span class="jb-tag near">${GI[x.g]||''} ${e(x.g)}</span>`:''}<span class="jb-tag">${e(JK[x.k]||'')}</span></div>
+  <div class="jb-t">${e(x.t)}</div><div class="jb-o">${e(x.o)}</div>
+  <div class="jb-m">📍 ${e(x.loc)}<br>💼 <b>${e(x.ty)}</b>${x.note?' · '+e(x.note):''}<br>🗓 ${md(x.po)} 등록 · ${x.due?`<b>${md(x.due)} 마감</b>`:'<b>상시</b>'} · ${e(x.src)}</div></a>`;
+ const pills=Object.keys(F).map(k=>{const n=all.filter(F[k]).length;return `<button class="cp2 ${k===WF?'on':''}" data-wf="${e(k)}">${e(k)} <small>${n}</small></button>`}).join('');
+ const plat=(a,h)=>a&&a.length?`<h3 class="g">${h}</h3><div class="plain">${a.map(s=>`<b>${e(s[0])}</b> · ${lnk(s[1],s[1].replace(/^https?:\/\/(www\.)?/,'').split('/')[0])} — ${e(s[2])}`).join('<br>')}</div>`:'';
+ return `<div class="path">${e(D.jobsUpdated||'')} · 마감 빠른 순 → 최근 등록 순 · 카드를 누르면 공고로 가요</div>
+ <div class="kpi"><div><span>📋 지원 가능</span><b>${all.length}<small>개</small></b></div><div><span>⏰ 7일 안 마감</span><b>${all.filter(x=>dd(x.due)<=7).length}<small>개</small></b></div><div><span>📍 강남 근처</span><b>${all.filter(x=>x.near).length}<small>개</small></b></div><div><span>🎨 디자인·영상</span><b>${all.filter(x=>x.k==='design').length}<small>개</small></b></div></div>
+ <div class="pills">${pills}</div>
+ <section class="rsec"><div class="sech"><h2>학원·교육기업</h2><span class="tot">${list.length}개</span></div>${list.length?`<div class="cgrid">${list.map(card).join('')}</div>`:'<div class="empty">이 조건의 공고가 없어요.</div>'}</section>
+ <section class="rsec"><div class="sech"><h2>기관·학교 (청소년·시니어·청년·지역센터)</h2><span class="tot">${inst.length}개 · 연말에 2027년 강사 공채가 몰려요</span></div>${inst.length?`<div class="cgrid">${inst.map(card).join('')}</div>`:'<div class="empty">이 조건의 공고가 없어요.</div>'}</section>
+ ${plat(D.instSites,'기관·학교 공고 게시판 (직접 확인)')}${plat(D.gigSites,'IT 단기·사이드잡 플랫폼')}${plat(D.jobSites,'강사 상시 지원 · 다시 검색하기')}`};
+const top=t=>{const n={daily:(D.items||[]).filter(x=>x.blog==='daily'&&todo(x)).length,ai:(D.items||[]).filter(x=>x.blog==='ai'&&todo(x)).length,home:(D.items||[]).filter(x=>x.blog==='home'&&todo(x)).length,work:(D.jobs||[]).filter(x=>{const n=x.due?Math.round((new Date(x.due)-new Date(new Date().toLocaleDateString('sv')))/864e5):-1;return n>=0&&n<=7}).length,manage:(D.camp2||[]).filter(x=>x[1]!=='rest'&&x[9]===new Date().toLocaleDateString('sv')).length};
  return `<header class="hdr"><div><h1><i>✎</i>블로그 작업실</h1><div class="upd">마지막 갱신 ${e(D.updated)}</div>${D.sample?'<div class="note">지금은 예시 데이터예요. 첫 예약 작업이 돌면 실제 결과로 바뀌어요.</div>':''}</div>
  <nav class="tabs">${Object.keys(TAB).map(k=>`<button data-h="${k}" class="${k===t?'on':''}">${TAB[k]}${n[k]?`<b>${n[k]}</b>`:''}</button>`).join('')}</nav></header>`};
 const manage=s=>`<div class="sw"><button data-h="campaign" class="${s==='campaign'?'on':''}">체험단</button><button data-h="neighbor" class="${s==='neighbor'?'on':''}">이웃 추가</button></div>`+(s==='campaign'?camp():nb());
@@ -216,6 +241,7 @@ const subsView=cid=>{const today=new Date().toLocaleDateString('sv'),md=s=>s?s.s
    sec('매매 · 분양 — 접수 중 · 예정',f.filter(x=>!x.star&&x.deal==='매매'&&open(x)).sort(by))+
    sec('임대 · 청년주택 — 접수 중 · 예정',f.filter(x=>x.deal==='임대'&&open(x)).sort(by))+
    sec('접수 끝 · 당첨 발표 대기',f.filter(x=>!x.star&&wait(x)).sort((a,b)=>a.ann.localeCompare(b.ann)))+
+   (()=>{const hb=blog('home'),it=(D.items||[]).filter(x=>x.blog==='home'&&x.cat==='jupjup');return it.length?`<h3 class="g">🎬 청약 영상·글 (블로그·릴스·카드뉴스·쇼츠) <span style="color:var(--mute);font-weight:400">${it.length}</span></h3>`+it.map(x=>`<article class="card top"><div class="head"><h4>${e(x.title)}</h4><div class="meta"><span>${e(x.date)}</span><span>📁 ${e(x.folder)}</span></div>${seo(x.seo)}${chk(x.check)}</div><div class="ch4grid" style="--n:${hb.channels.length}">${hb.channels.map(([id,lb])=>chanCol(x,hb,id,lb)).join('')}</div></article>`).join(''):''})()+
    '<div class="path" style="margin-top:20px">⭐ 기준: 언론 보도에서 분양가가 주변 시세·실거래보다 수억 원 낮다고 확인된 곳만 표시했어요. 시세는 바뀔 수 있으니 참고용으로만 보세요.</div>','home')}
  return subsViewOld(cid)};
 const subsViewOld=cid=>{const today=new Date().toLocaleDateString('sv'),L=subsList(),md=s=>s?s.slice(5).replace('-','/'):'';
@@ -333,7 +359,7 @@ const fld=(lb,v,extra)=>v?`<div class="fld"><div class="lb"><span>${lb}${extra||
 // 한 채널을 접지 않고 세로 칸으로: 표지 → 제목 → 내용 → 태그, 칸마다 복사 버튼
 const chanCol=(x,b,id,label)=>{const c=x.channels?.[id]||{},w=audit(x,b,id),r=(b.rules||{})[id]||{},tl=[...String(c.title||'')].length;
  const badge=w==null?'':w.length?`<span class="bad">⚠ ${w.length}</span>`:'<span class="okb">✓ 검수</span>';
- const cov=/^(covers\/|https?:)/.test(c.cover||'')?`<div class="cov"><img src="${e(c.cover)}" alt="${e(label)} 표지" loading="lazy"><div class="cov-b"><button class="cp sm" data-img="${e(c.cover)}">표지 복사</button><button class="cp sm ghost" data-dl="${e(c.cover)}" data-fn="${e(String(x.title).replace(/[\\/:*?"<>|]/g,'')+'_'+label.replace(/\s/g,''))}.png">다운로드</button></div><div class="cov-p">📁 ${e(x.folder)}/표지/${e({blog:'블로그',clip:'블로그클립',insta:'인스타릴스',youtube:'유튜브쇼츠'}[id]||id)}.png</div></div>`:'<div class="cov none">표지 없음</div>';
+ const cov=/^(covers\/|https?:)/.test(c.cover||'')?`<div class="cov"><img src="${e(c.cover)}" alt="${e(label)} 표지" loading="lazy"><div class="cov-b"><button class="cp sm" data-img="${e(c.cover)}">표지 복사</button><button class="cp sm ghost" data-dl="${e(c.cover)}" data-fn="${e(String(x.title).replace(/[\\/:*?"<>|]/g,'')+'_'+label.replace(/\s/g,''))}.png">다운로드</button></div><div class="cov-p">📁 ${e(x.folder)}/표지/${e({blog:'블로그',clip:'블로그클립',insta:'인스타릴스',youtube:'유튜브쇼츠',reels:'인스타릴스',card:'카드뉴스',shorts:'유튜브쇼츠'}[id]||id)}.png</div></div>`:'<div class="cov none">표지 없음</div>';
  const f=(lb,v,ex,cls)=>v?`<div class="f4 ${cls||''}"><div class="f4-h"><span>${lb}${ex||''}</span><button class="cp sm" data-c="${e(v)}">복사</button></div><div class="f4-v">${e(v)}</div></div>`:'';
  return `<section class="ch4"><div class="ch4-h"><b>${e(label)}</b><span>${badge}${pill(c.status)}</span></div>${cov}
  ${w==null?'<div class="meta">아직 준비된 문구가 없어요.</div>':(w.length?`<ul class="warn">${w.map(s=>`<li>${e(s)}</li>`).join('')}</ul>`:'')+
@@ -350,11 +376,13 @@ const show=()=>{if(!D)return;const h=location.hash.slice(1);let m,t,body;
  else if(m=h.match(/^m-([a-z]+)(?:-([a-z]+))?$/)){t=m[1];body=mView(m[1],m[2])}
  else if(h==='picks'){t='ai';body=picks()}
  else if(h==='campaign'||h==='neighbor'||h==='manage'){t='manage';body=manage(h==='neighbor'?'neighbor':'campaign')}
+ else if(h==='work'){t='work';body=work()}
  else{t=h==='ai'||h==='home'?h:'daily';body=blogHome(blog(t))+mBtn(blog(t))}
- app.classList.toggle('wide',t==='manage');app.innerHTML=top(t)+`<div style="margin-top:8px">${body}</div>`};
+ app.classList.toggle('wide',t==='manage'||t==='work');app.innerHTML=top(t)+`<div style="margin-top:8px">${body}</div>`};
 addEventListener('hashchange',show);
 app.addEventListener('click',async ev=>{const f=ev.target.closest('[data-cf]');if(f){CF=f.dataset.cf;show();return}
  const sf=ev.target.closest('[data-sf]');if(sf){SF=sf.dataset.sf;show();return}
+ const wf=ev.target.closest('[data-wf]');if(wf){WF=wf.dataset.wf;show();return}
  const t=ev.target.closest('[data-h]');if(t){location.hash=t.dataset.h;scrollTo(0,0);return}
  const dlb=ev.target.closest('[data-dl]');if(dlb){const o=dlb.dataset.orig||(dlb.dataset.orig=dlb.textContent);const say=(t,ms)=>{dlb.textContent=t;setTimeout(()=>{dlb.textContent=o},ms||2500)};
   try{const dl=window.claude?await window.claude.use('downloads'):null;if(!dl){const a=document.createElement('a');a.href=dlb.dataset.dl;a.download=dlb.dataset.fn;document.body.appendChild(a);a.click();a.remove();return say('저장됨')}
