@@ -26,6 +26,10 @@ function dateOnly(value) {
   const m = String(value).match(/(20\d{2})[.\-/년 ]+\s*(\d{1,2})[.\-/월 ]+\s*(\d{1,2})/);
   return m ? `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}` : '';
 }
+function lastDate(text='') {
+  const matches = [...String(text).matchAll(/20\\d{2}[.\\-/년 ]+\\s*\\d{1,2}[.\\-/월 ]+\\s*\\d{1,2}/g)].map(m=>dateOnly(m[0])).filter(Boolean);
+  return matches.at(-1) || '';
+}
 function category(title) {
   if (/강사|강연|멘토|교육|연수|아카데미|클래스|워크숍|레지던시/i.test(title)) return 'training';
   if (/디자인|영상|콘텐츠|공모전|전시|레지던시|예술/i.test(title)) return 'design';
@@ -45,8 +49,9 @@ function makeJob({title,url,source,published,description='',due=''}) {
   if (seen.has(key) || seenTitles.has(titleKey)) return null;
   seen.add(key); seenTitles.add(titleKey);
   const text = `${title} ${description}`;
+  const dueDate = due || deadline(text);
   return { t:title, o:source, src:source, ty:'모집 공고', loc:'온라인 · 상세 공고 확인', near:false, on:true,
-    k:category(title), po, add:today, due:due || deadline(text), u:url,
+    k:category(title), po, add:today, due:dueDate, dueUnknown:!dueDate, u:url,
     note:'오늘 게시 · 원문에서 자격·마감 확인' };
 }
 async function get(url) {
@@ -93,12 +98,13 @@ async function collectBizinfo() {
     const title = String(row.pblancNm || '').trim();
     const published = row.creatPnttm || row.registDe || '';
     let url = String(row.pblancUrl || '').trim();
-    if (!/^https?:\\/\\//i.test(url) || /bizinfo\\.go\\.kr\\/sii\\/?$/i.test(url)) {
+    if (!(url.startsWith('https://') || url.startsWith('http://')) || (url.includes('bizinfo.go.kr/sii/') && !url.includes('pblancId='))) {
       const id = String(row.pblancId || '').trim();
       if (!id) continue;
       url = `https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=${encodeURIComponent(id)}`;
     }
-    const item = makeJob({title,url,source:'기업마당',published});
+    const due = lastDate(row.reqstBeginEndDe || '');
+    const item = makeJob({title,url,source:'기업마당',published,due});
     if (!item) continue;
     item.o = String(row.excInsttNm || row.jrsdInsttNm || '중소벤처기업부');
     item.ty = '지원사업'; item.k = 'grant'; item.note = '오늘 등록 · 기업마당 원문 확인';
