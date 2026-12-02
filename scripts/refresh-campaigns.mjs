@@ -19,7 +19,7 @@ const data = JSON.parse(fs.readFileSync(file, 'utf8'));
 data.camp2 = Array.isArray(data.camp2) ? data.camp2 : [];
 data.sites = Array.isArray(data.sites) ? data.sites : [];
 
-function canonical(value) {
+function host(value) {\n  try { return new URL(value).hostname.replace(/^www\\./i, '').toLowerCase(); }\n  catch { return ''; }\n}\n\nfunction canonical(value) {
   try {
     const url = new URL(value);
     url.hash = '';
@@ -48,9 +48,9 @@ const addedSources = [
   ['리뷰노트', 'https://www.reviewnote.co.kr/campaigns', '맛집·배송·뷰티·생활 체험단 (원문 확인)'],
   ['엔조잇 체험단 모아보기', 'https://enjoeat.com/campaign', '여러 체험단 플랫폼의 공개 목록을 직접 확인'],
 ];
-const knownSites = new Set(data.sites.map(row => canonical(row?.[1])).filter(Boolean));
+const sourceHosts = new Set();\ndata.sites = data.sites.filter(row => {\n  const key = host(row?.[1]);\n  if (!key || sourceHosts.has(key)) return false;\n  sourceHosts.add(key);\n  return true;\n});\nconst knownSites = new Set(sourceHosts);
 for (const row of addedSources) {
-  const key = canonical(row[1]);
+  const key = host(row[1]);
   if (!knownSites.has(key)) {
     data.sites.push(row);
     knownSites.add(key);
