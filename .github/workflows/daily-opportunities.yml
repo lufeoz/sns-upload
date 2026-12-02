@@ -1,0 +1,35 @@
+name: Daily opportunity announcements
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # 15:00 Asia/Seoul
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-opportunity-announcements
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Collect announcements published today
+        run: node scripts/collect-opportunities.mjs
+      - name: Commit updated site data
+        run: |
+          if git diff --quiet -- data.json; then
+            echo "No new announcements today."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "Update daily opportunity announcements"
+          git push
