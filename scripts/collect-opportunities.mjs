@@ -132,7 +132,8 @@ async function collectCareerday() {
 for (const [name, fn] of [['K-Startup',collectKstartup],['CareerDay',collectCareerday],['기업마당 API',collectBizinfo]]) {
   try { await fn(); } catch (error) { failures.push(`${name}: ${error.message}`); console.error(`WARN ${name}: ${error.message}`); }
 }
-if (failures.length === 3) throw new Error(`All collectors failed; keeping data.json unchanged. ${failures.join(' | ')}`);
+const enabledCollectorCount = process.env.BIZINFO_SERVICE_KEY ? 3 : 2;
+if (failures.length === enabledCollectorCount) throw new Error(`All enabled collectors failed; keeping data.json unchanged. ${failures.join(' | ')}`);
 data.jobs = [...fetched, ...data.jobs].filter((x,i,a)=>a.findIndex(y=>canonical(y.u)===canonical(x.u))===i);
 data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
 data.updated = today;
