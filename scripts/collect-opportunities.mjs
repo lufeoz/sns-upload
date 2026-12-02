@@ -9,6 +9,7 @@ const file = path.join(process.cwd(), 'data.json');
 const data = JSON.parse(fs.readFileSync(file, 'utf8'));
 data.jobs ||= [];
 const seen = new Set(data.jobs.map(x => canonical(x.u)).filter(Boolean));
+const seenTitles = new Set(data.jobs.map(x => String(x.t||'').normalize('NFKC').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ko-KR')));
 const fetched = [];
 const failures = [];
 
@@ -40,8 +41,9 @@ function makeJob({title,url,source,published,description='',due=''}) {
   const po = dateOnly(published);
   if (!title || !url || !po || po !== today) return null;
   const key = canonical(url);
-  if (seen.has(key)) return null;
-  seen.add(key);
+  const titleKey = String(title).normalize('NFKC').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ko-KR');
+  if (seen.has(key) || seenTitles.has(titleKey)) return null;
+  seen.add(key); seenTitles.add(titleKey);
   const text = `${title} ${description}`;
   return { t:title, o:source, src:source, ty:'모집 공고', loc:'온라인 · 상세 공고 확인', near:false, on:true,
     k:category(title), po, add:today, due:due || deadline(text), u:url,
@@ -68,6 +70,42 @@ async function collectKstartup() {
   if (!items.length) throw new Error('K-Startup RSS contains no items');
   console.log(`K-Startup RSS: ${items.length} items checked, ${count} published today`);
 }
+async function collectBizinfo() {
+  const key = process.env.BIZINFO_SERVICE_KEY;
+  if (!key) { console.log('Bizinfo API skipped: BIZINFO_SERVICE_KEY is not configured'); return; }
+  const url = new URL('https://apis.data.go.kr/1421000/bizinfo/pblancBsnsService');
+  url.searchParams.set('serviceKey', key);
+  url.searchParams.set('dataType', 'json');
+  url.searchParams.set('pageNo', '1');
+  url.searchParams.set('numOfRows', '100');
+  url.searchParams.set('registDe', today.replaceAll('-', ''));
+  const response = await fetch(url, {headers:{'user-agent':'sns-upload-opportunity-bot/1.0'},signal:AbortSignal.timeout(25000)});
+  if (!response.ok) throw new Error(`HTTP ${response.status} Bizinfo API`);
+  const payload = await response.json();
+  const envelope = payload?.response || payload;
+  const header = envelope?.header;
+  if (header?.resultCode && !['00','0'].includes(String(header.resultCode))) throw new Error(`API ${header.resultCode}: ${header.resultMsg || 'request failed'}`);
+  const raw = envelope?.body?.items?.item ?? envelope?.body?.items ?? envelope?.items ?? [];
+  const items = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  if (!items.length && Number(envelope?.body?.totalCount || 0) > 0) throw new Error('Unexpected Bizinfo response shape');
+  let count = 0;
+  for (const row of items) {
+    const title = String(row.pblancNm || '').trim();
+    const published = row.creatPnttm || row.registDe || '';
+    let url = String(row.pblancUrl || '').trim();
+    if (!/^https?:\\/\\//i.test(url) || /bizinfo\\.go\\.kr\\/sii\\/?$/i.test(url)) {
+      const id = String(row.pblancId || '').trim();
+      if (!id) continue;
+      url = `https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=${encodeURIComponent(id)}`;
+    }
+    const item = makeJob({title,url,source:'기업마당',published});
+    if (!item) continue;
+    item.o = String(row.excInsttNm || row.jrsdInsttNm || '중소벤처기업부');
+    item.ty = '지원사업'; item.k = 'grant'; item.note = '오늘 등록 · 기업마당 원문 확인';
+    fetched.push(item); count++;
+  }
+  console.log(`Bizinfo API: ${items.length} items checked, ${count} registered today`);
+}
 async function collectCareerday() {
   const html = await get('https://www.careerday.jobs/');
   const links = [...html.matchAll(/<a\b[^>]*href=["'](https?:\/\/www\.careerday\.jobs)?(\/recruitments\/[^"'?#]+)[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi)];
@@ -76,21 +114,21 @@ async function collectCareerday() {
     const url = `https://www.careerday.jobs${m[2]}`;
     const title = clean(m[3]);
     const around = html.slice(Math.max(0,m.index-500),Math.min(html.length,m.index+m[0].length+900));
-    const dates = [...around.matchAll(/(?:20\d{2})[.\-/년 ]+\s*\d{1,2}[.\-/월 ]+\s*\d{1,2}(?:[^\d]{0,10}\d{1,2}[:시]\d{0,2})?/g)].map(x=>x[0]);
-    const published = dates.map(dateOnly).find(d=>d===today);
-    if (!published) continue; // Include only items whose nearby page metadata confirms today's publication.
+    const publication = around.match(/(?:datePublished|publishedAt|createdAt|date_published|created_at|등록일|게시일|작성일)[^0-9]{0,40}(20\\d{2}[.\\-/년 ]+\\s*\\d{1,2}[.\\-/월 ]+\\s*\\d{1,2})/i);
+    const published = publication ? dateOnly(publication[1]) : '';
+    if (published !== today) continue; // Only include explicit same-day publication metadata.
     const item = makeJob({title,url,source:'커리어데이',published,description:clean(around),due:deadline(around)});
     if (item) { fetched.push(item); count++; }
   }
   if (!links.length) throw new Error('CareerDay listing structure changed or no public listings found');
   console.log(`CareerDay: ${links.length} listings checked, ${count} dated today`);
 }
-for (const [name, fn] of [['K-Startup',collectKstartup],['CareerDay',collectCareerday]]) {
+for (const [name, fn] of [['K-Startup',collectKstartup],['CareerDay',collectCareerday],['기업마당 API',collectBizinfo]]) {
   try { await fn(); } catch (error) { failures.push(`${name}: ${error.message}`); console.error(`WARN ${name}: ${error.message}`); }
 }
-if (failures.length === 2) throw new Error(`All collectors failed; keeping data.json unchanged. ${failures.join(' | ')}`);
+if (failures.length === 3) throw new Error(`All collectors failed; keeping data.json unchanged. ${failures.join(' | ')}`);
 data.jobs = [...fetched, ...data.jobs].filter((x,i,a)=>a.findIndex(y=>canonical(y.u)===canonical(x.u))===i);
-data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 공개 공고${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
+data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log(`Added ${fetched.length} new same-day opportunities; total jobs: ${data.jobs.length}`);
