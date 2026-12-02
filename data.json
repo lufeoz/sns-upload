@@ -1472,7 +1472,7 @@
     }
   ],
   "picks": [],
-  "campaignsUpdated": "12/1 리픽 기준 · 모집 마감 12/1~12/6",
+  "campaignsUpdated": "2026-12-02 16:20 Asia/Seoul · 94개 목록 점검 · 마감 지난 공고 제외 · 각 원문에서 최신 조건 확인",
   "campaigns": [],
   "camp2": [
     [
@@ -1819,21 +1819,6 @@
       "2026-12-17",
       "https://ohmyblog.co.kr/user/productDetail?app_seq=440576",
       "서울 강남구 역삼동"
-    ],
-    [
-      "박민주막",
-      "gs",
-      "술집·바",
-      "4만원 식사권",
-      "디너의여왕",
-      "블로그",
-      1,
-      3,
-      40000,
-      "2026-12-04",
-      null,
-      "",
-      "서울 강남"
     ],
     [
       "김호증모가발 by리헤어",
@@ -4220,6 +4205,16 @@
       "블로랩 (사이트 모음)",
       "https://mymename123.github.io",
       "모아보기"
+    ],
+    [
+      "리뷰노트",
+      "https://www.reviewnote.co.kr/campaigns",
+      "맛집·배송·뷰티·생활 체험단 (원문 확인)"
+    ],
+    [
+      "엔조잇 체험단 모아보기",
+      "https://enjoeat.com/campaign",
+      "여러 체험단 플랫폼의 공개 목록을 직접 확인"
     ]
   ],
   "neighbors": [],
