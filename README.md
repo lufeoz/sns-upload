@@ -6,4 +6,6 @@
 - `data.json` — 게시물, 체험단, 청약 공고 데이터
 - `covers/` — 채널별 표지 PNG
 
+작업실을 게시할 때마다 이 저장소도 자동으로 업데이트돼요.
+
 GitHub Pages로 열면 `https://lufeoz.github.io/sns-upload/` 에서 볼 수 있어요.
