@@ -26,7 +26,7 @@ function dateOnly(value) {
   return m ? `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}` : '';
 }
 function category(title) {
-  if (/강사|강연|멘토|교육|연수|아카데미|클래스|워크숍/i.test(title)) return 'ai';
+  if (/강사|강연|멘토|교육|연수|아카데미|클래스|워크숍|레지던시/i.test(title)) return 'training';
   if (/디자인|영상|콘텐츠|공모전|전시|레지던시|예술/i.test(title)) return 'design';
   if (/지원사업|지원금|보조금|창업|사업화|입주|모집|공모|프로젝트|경진|대회/i.test(title)) return 'grant';
   return 'auto';
