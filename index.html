@@ -93,6 +93,31 @@ summary small{color:var(--mute);margin-left:6px;font-size:14px}
 .okk{margin-top:8px;font-size:14px;color:var(--ok)}
 .bad{color:var(--hot);font-weight:700}
 .pill.todo{background:var(--acc)!important;border-color:var(--acc)!important}
+
+/* 공연·전시 전용 마스터-디테일 레이아웃 */
+.show-layout{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.9fr);gap:14px;align-items:start;margin-top:16px}
+.show-list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;position:sticky;top:14px}
+.show-list-head{padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.show-list-items{display:flex;flex-direction:column}
+.show-item{font:inherit;text-align:left;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);padding:13px 15px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}
+.show-item:last-child{border-bottom:0}
+.show-item:hover{background:var(--bg)}
+.show-item.on{background:var(--acc2);box-shadow:inset 3px 0 0 var(--acc)}
+.show-item .si-title{font-size:14px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.show-item .si-meta{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.show-detail{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.show-detail .card{margin:0;border:0;border-radius:0;box-shadow:none}
+.show-detail .head{padding:18px 20px 14px}
+.show-detail .ch4grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.show-detail .ch4{min-width:0}
+.show-empty{min-height:300px;display:grid;place-items:center;color:var(--mute);text-align:center;padding:24px}
+@media(max-width:760px){
+ .show-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .show-list{position:static}
+ .show-list-items{max-height:240px;overflow:auto}
+ .show-detail .ch4grid{grid-template-columns:minmax(0,1fr)}
+}
+
 a{color:inherit}
 .empty{color:var(--mute);padding:20px 4px}
 .wrap.wide{max-width:1120px}
@@ -161,6 +186,7 @@ const chan=(label,c)=>{c=c||{};return `<details><summary><span>${e(label)}${hint
 const seo=s=>s?.keyword?`<div class="meta" style="margin-top:6px"><span>🔑 <b style="color:var(--ink)">${e(s.keyword)}</b>${s.volume?` · 월 검색 ${e(Number(s.volume).toLocaleString('ko-KR'))}`:''}</span>${(s.sub||[]).length?`<span>보조: ${e(s.sub.join(', '))}</span>`:''}</div>`:'';
 const chk=a=>(a||[]).length?`<ul class="chk">${a.map(c=>`<li>${e(c)}</li>`).join('')}</ul>`:'';
 let D=null;
+let SHOW_SELECTED='';
 const blog=id=>D.blogs.find(b=>b.id===id);
 const done=(it,b)=>DONE.includes(it.channels?.[b.main]?.status);
 const todo=it=>Object.values(it.channels||{}).some(c=>TODO.includes(c?.status));
@@ -268,6 +294,14 @@ const subsViewOld=cid=>{const today=new Date().toLocaleDateString('sv'),L=subsLi
  return page('청약 캘린더',sub,`<div class="calw"><div class="calh">${y}년 ${m+1}월<span><i class="ev rc">접수</i><i class="ev dl">임대 마감</i><i class="ev an">발표</i><i class="ev ct">계약</i></span></div><div class="calg">${[...'일월화수목금토'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div></div>
   <h3 class="g">다가오는 일정</h3><div class="card">${agenda||'<div class="empty">다가오는 일정이 없어요.</div>'}</div>`,'home')};
 const catView=(bid,cid)=>{if(bid==='home'&&(cid==='jupjup'||cid==='cal')&&D.subs)return subsView(cid);const b=blog(bid),k=b?.cats.find(x=>x.id===cid);if(!k)return blogHome(blog('daily'));
+ if(bid==='daily'&&cid==='show'){
+  const l=(D.items||[]).filter(x=>x.blog===bid&&x.cat===cid),n=cnt(l,b);
+  if(!l.some(x=>x.title===SHOW_SELECTED))SHOW_SELECTED=l[0]?.title||'';
+  const selected=l.find(x=>x.title===SHOW_SELECTED);
+  const left=`<aside class="show-list"><div class="show-list-head"><b>공연·전시 목록</b><span>${l.length}개</span></div><div class="show-list-items">${l.map(x=>`<button class="show-item ${x.title===SHOW_SELECTED?'on':''}" data-show-item="${e(x.title)}" aria-pressed="${x.title===SHOW_SELECTED?'true':'false'}"><span class="si-title">${e(x.title.replace(/^\\d+\\s*/,''))}</span><span class="si-meta"><span>${e(x.date||'')}</span><span>${done(x,b)?'업로드 완료':'작업 중'}</span></span></button>`).join('')||'<div class="show-empty">아직 등록된 글감이 없어요.</div>'}</div></aside>`;
+  const detail=selected?`<article class="card"><div class="head"><h4>${e(selected.title)}</h4><div class="meta"><span>${e(selected.date)}</span><span>📁 ${e(selected.folder)}</span>${lnk(selected.resource,'자료실 자료')}</div>${seo(selected.seo)}${chk(selected.check)}</div><div class="ch4grid" style="--n:2">${b.channels.map(([id,lb])=>chanCol(selected,b,id,lb)).join('')}</div></article>`:'<div class="show-empty">왼쪽 목록에서 콘텐츠를 선택해 주세요.</div>';
+  return page(`${b.name} · ${k.name}`,`<div class="path">콘텐츠 ${l.length}개 · 왼쪽 목록을 선택하면 오른쪽에서 제목·내용·태그를 확인하고 복사할 수 있어요.</div>`,`<div class="show-layout">${left}<section class="show-detail">${detail}</section></div>`,bid);
+ }
  const l=(D.items||[]).filter(x=>x.blog===bid&&x.cat===cid),n=cnt(l,b);
  const card=x=>`<article class="card ${todo(x)?'top':''}"><div class="head"><h4>${e(x.title)}</h4><div class="meta"><span>${e(x.date)}</span><span>📁 ${e(x.folder)}</span>${lnk(x.resource,'자료실 자료')}</div>${seo(x.seo)}${chk(x.check)}</div><div class="ch4grid" style="--n:${b.channels.length}">${b.channels.map(([id,lb])=>chanCol(x,b,id,lb)).join('')}</div></article>`;
  const left=l.filter(x=>!done(x,b)),up=l.filter(x=>done(x,b));
@@ -382,7 +416,8 @@ const show=()=>{if(!D)return;const h=location.hash.slice(1);let m,t,body;
  else{t=h==='ai'||h==='home'?h:'daily';body=blogHome(blog(t))+mBtn(blog(t))}
  app.classList.toggle('wide',t==='manage'||t==='work');app.innerHTML=top(t)+`<div style="margin-top:8px">${body}</div>`};
 addEventListener('hashchange',show);
-app.addEventListener('click',async ev=>{const f=ev.target.closest('[data-cf]');if(f){CF=f.dataset.cf;show();return}
+app.addEventListener('click',async ev=>{const showItem=ev.target.closest('[data-show-item]');if(showItem){SHOW_SELECTED=showItem.dataset.showItem;show();return}
+ const f=ev.target.closest('[data-cf]');if(f){CF=f.dataset.cf;show();return}
  const sf=ev.target.closest('[data-sf]');if(sf){SF=sf.dataset.sf;show();return}
  const wf=ev.target.closest('[data-wf]');if(wf){WF=wf.dataset.wf;show();return}
  const t=ev.target.closest('[data-h]');if(t){location.hash=t.dataset.h;scrollTo(0,0);return}
