@@ -142,7 +142,7 @@ a{color:inherit}
 @media (max-width:640px){.ch4grid{grid-template-columns:1fr}}
 a.cr{text-decoration:none;color:inherit}a.cr:hover{background:var(--bg)}a.cr .ratio{font-size:24px}
 .plain{margin-top:10px;padding:4px 16px;font-size:14px;line-height:1.9;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}.plain b{color:var(--ink)}.plain a{color:var(--ink)}
-.jb{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;min-width:0}.jb:hover{border-color:var(--acc)}
+.jb{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;min-width:0}.jb:hover{border-color:var(--acc)}.jb.new{background:light-dark(#fff7cc,#3a3210);border-color:light-dark(#f5c400,#c9a400);box-shadow:0 0 0 1px light-dark(#f5c400,#c9a400) inset}.jb-new{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#ffd400;color:#3a2e00}
 .jb-top{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.jb-d{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink)}.jb-d.hot{background:var(--hot);color:#fff}.jb-d.soon{background:var(--acc);color:#fff}
 .jb-tag{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.jb-tag.near{border-color:var(--acc);color:var(--acc)}
 .jb-t{font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.jb-o{font-size:13px;color:var(--mute)}.jb-m{font-size:12px;color:var(--mute);line-height:1.6;margin-top:auto}.jb-m b{color:var(--ink);font-weight:600}
@@ -193,20 +193,20 @@ const TAB={daily:'일상',ai:'AI',home:'집',work:'일',manage:'관리'};
 let WF='전체';
 const JK={ai:'AI 활용 교육',auto:'업무자동화',design:'디자인·영상'};
 const work=()=>{const today=new Date().toLocaleDateString('sv'),dd=s=>s?Math.round((new Date(s)-new Date(today))/864e5):9999,md=s=>s?s.slice(5).replace('-','/'):'';
- const all=(D.jobs||[]).filter(x=>dd(x.due)>=0);
- const F={'전체':x=>1,'기관·학교':x=>x.g,'강남 근처':x=>x.near,'온라인':x=>x.on,'AI 활용 교육':x=>x.k==='ai','업무자동화':x=>x.k==='auto','디자인·영상':x=>x.k==='design'};
+ const all=(D.jobs||[]).filter(x=>dd(x.due)>=0),isNew=x=>x.add===today||x.po===today;
+ const F={'전체':x=>1,'🆕 오늘 등록':isNew,'기관·학교':x=>x.g,'강남 근처':x=>x.near,'온라인':x=>x.on,'AI 활용 교육':x=>x.k==='ai','업무자동화':x=>x.k==='auto','디자인·영상':x=>x.k==='design'};
  if(!F[WF])WF='전체';
- const srt=(a,b)=>(dd(a.due)-dd(b.due))||String(b.po).localeCompare(String(a.po));
+ const srt=(a,b)=>(isNew(b)-isNew(a))||(dd(a.due)-dd(b.due))||String(b.po).localeCompare(String(a.po));
  const list=all.filter(x=>!x.g).filter(F[WF]).sort(srt),inst=all.filter(x=>x.g).filter(F[WF]).sort(srt);
  const GI={'청소년·학교':'🏫','시니어·주민':'👵','지역·여성':'🏢','청년':'🧑'};
  const dl=x=>{const n=dd(x.due);return n===9999?'<span class="jb-d">상시</span>':n===0?'<span class="jb-d hot">오늘 마감</span>':`<span class="jb-d ${n<=7?'hot':n<=14?'soon':''}">D-${n}</span>`};
- const card=x=>`<a class="jb" href="${e(x.u)}" target="_blank" rel="noopener"><div class="jb-top">${dl(x)}${x.near?'<span class="jb-tag near">강남 근처</span>':''}${x.on?'<span class="jb-tag near">온라인</span>':''}${x.g?`<span class="jb-tag near">${GI[x.g]||''} ${e(x.g)}</span>`:''}<span class="jb-tag">${e(JK[x.k]||'')}</span></div>
+ const card=x=>`<a class="jb${isNew(x)?' new':''}" href="${e(x.u)}" target="_blank" rel="noopener"><div class="jb-top">${isNew(x)?'<span class="jb-new">🆕 오늘 등록</span>':''}${dl(x)}${x.near?'<span class="jb-tag near">강남 근처</span>':''}${x.on?'<span class="jb-tag near">온라인</span>':''}${x.g?`<span class="jb-tag near">${GI[x.g]||''} ${e(x.g)}</span>`:''}<span class="jb-tag">${e(JK[x.k]||'')}</span></div>
   <div class="jb-t">${e(x.t)}</div><div class="jb-o">${e(x.o)}</div>
   <div class="jb-m">📍 ${e(x.loc)}<br>💼 <b>${e(x.ty)}</b>${x.note?' · '+e(x.note):''}<br>🗓 ${md(x.po)} 등록 · ${x.due?`<b>${md(x.due)} 마감</b>`:'<b>상시</b>'} · ${e(x.src)}</div></a>`;
  const pills=Object.keys(F).map(k=>{const n=all.filter(F[k]).length;return `<button class="cp2 ${k===WF?'on':''}" data-wf="${e(k)}">${e(k)} <small>${n}</small></button>`}).join('');
  const plat=(a,h)=>a&&a.length?`<h3 class="g">${h}</h3><div class="plain">${a.map(s=>`<b>${e(s[0])}</b> · ${lnk(s[1],s[1].replace(/^https?:\/\/(www\.)?/,'').split('/')[0])} — ${e(s[2])}`).join('<br>')}</div>`:'';
- return `<div class="path">${e(D.jobsUpdated||'')} · 마감 빠른 순 → 최근 등록 순 · 카드를 누르면 공고로 가요</div>
- <div class="kpi"><div><span>📋 지원 가능</span><b>${all.length}<small>개</small></b></div><div><span>⏰ 7일 안 마감</span><b>${all.filter(x=>dd(x.due)<=7).length}<small>개</small></b></div><div><span>📍 강남 근처</span><b>${all.filter(x=>x.near).length}<small>개</small></b></div><div><span>🎨 디자인·영상</span><b>${all.filter(x=>x.k==='design').length}<small>개</small></b></div></div>
+ return `<div class="path">${e(D.jobsUpdated||'')} · 노란 카드 = 오늘 올라온 공고 · 마감 빠른 순 → 최근 등록 순 · 카드를 누르면 공고로 가요</div>
+ <div class="kpi"><div><span>📋 지원 가능</span><b>${all.length}<small>개</small></b></div><div><span>🆕 오늘 등록</span><b>${all.filter(isNew).length}<small>개</small></b></div><div><span>⏰ 7일 안 마감</span><b>${all.filter(x=>dd(x.due)<=7).length}<small>개</small></b></div><div><span>📍 강남 근처</span><b>${all.filter(x=>x.near).length}<small>개</small></b></div></div>
  <div class="pills">${pills}</div>
  <section class="rsec"><div class="sech"><h2>학원·교육기업</h2><span class="tot">${list.length}개</span></div>${list.length?`<div class="cgrid">${list.map(card).join('')}</div>`:'<div class="empty">이 조건의 공고가 없어요.</div>'}</section>
  <section class="rsec"><div class="sech"><h2>기관·학교 (청소년·시니어·청년·지역센터)</h2><span class="tot">${inst.length}개 · 연말에 2027년 강사 공채가 몰려요</span></div>${inst.length?`<div class="cgrid">${inst.map(card).join('')}</div>`:'<div class="empty">이 조건의 공고가 없어요.</div>'}</section>
