@@ -5344,7 +5344,7 @@
     ],
     [
       "기업마당 지원사업 API",
-      "https://www.bizinfo.go.kr/web/lay1/program/S1T175C174/apiList.do",
+      "https://www.bizinfo.go.kr/apiDetail.do?id=bizinfoApi",
       "중앙부처·지자체·유관기관 지원사업 API (API 키 등록 후 연계 가능)"
     ],
     [
@@ -5363,7 +5363,7 @@
       "예술 창작·공모·지원사업 공고"
     ]
   ],
-  "jobsUpdated": "2026-12-02 03:00 · 사람인·잡코리아 + 기관·학교 · 서울/온라인 · 프리랜서·계약 위주",
+  "jobsUpdated": "매일 15:00 Asia/Seoul 자동 수집 · K-Startup RSS + 커리어데이 공개 공고",
   "gigSites": [
     [
       "커리어데이",
