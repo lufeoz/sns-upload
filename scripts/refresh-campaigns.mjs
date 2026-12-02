@@ -19,7 +19,12 @@ const data = JSON.parse(fs.readFileSync(file, 'utf8'));
 data.camp2 = Array.isArray(data.camp2) ? data.camp2 : [];
 data.sites = Array.isArray(data.sites) ? data.sites : [];
 
-function host(value) {\n  try { return new URL(value).hostname.replace(/^www\\./i, '').toLowerCase(); }\n  catch { return ''; }\n}\n\nfunction canonical(value) {
+function host(value) {
+  try { return new URL(value).hostname.replace(/^www\./i, '').toLowerCase(); }
+  catch { return ''; }
+}
+
+function canonical(value) {
   try {
     const url = new URL(value);
     url.hash = '';
