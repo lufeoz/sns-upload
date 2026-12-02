@@ -365,14 +365,14 @@ const chanCol=(x,b,id,label)=>{const c=x.channels?.[id]||{},w=audit(x,b,id),r=(b
  const f=(lb,v,ex,cls)=>v?`<div class="f4 ${cls||''}"><div class="f4-h"><span>${lb}${ex||''}</span><button class="cp sm" data-c="${e(v)}">복사</button></div><div class="f4-v">${e(v)}</div></div>`:'';
  return `<section class="ch4"><div class="ch4-h"><b>${e(label)}</b><span>${badge}${pill(c.status)}</span></div>${cov}
  ${w==null?'<div class="meta">아직 준비된 문구가 없어요.</div>':(w.length?`<ul class="warn">${w.map(s=>`<li>${e(s)}</li>`).join('')}</ul>`:'')+
- f(r.titleLabel||'제목',c.title,c.title?` · ${tl}자`:'')+f('내용',c.text,'','long')+f('태그',c.tags,` · ${tagN(c.tags)}개`)}</section>`};
+ f('게시용 문구 · 제목 + 내용 + 태그',[c.title,c.text,id==='youtube'?'':c.tags].filter(Boolean).join('\n\n'),c.title?` · 제목 ${tl}자`:'','long')+(id==='youtube'&&c.tags?f('YouTube Studio 검색 태그',c.tags,` · ${c.tags.split(',').length}개`):'')}</section>`};
 const chanX=(x,b,id,label)=>{const c=x.channels?.[id]||{},w=audit(x,b,id),r=(b.rules||{})[id]||{};
  const tl=[...String(c.title||'')].length;
  const badge=w==null?'':w.length?` <span class="bad">⚠ ${w.length}</span>`:' <small style="color:var(--ok)">✓ 검수</small>';
  return `<details><summary><span>${e(label)}${hint[c.status]?`<small>${hint[c.status]}</small>`:''}${badge}</span>${pill(c.status)}</summary><div class="body">
  ${c.file?`<div class="meta" style="margin:0 0 4px">📁 ${e(c.file)}</div>`:''}
  ${w==null?'<div class="meta">아직 준비된 문구가 없어요.</div>':(w.length?`<ul class="warn">${w.map(s=>`<li>${e(s)}</li>`).join('')}</ul>`:'<div class="okk">✓ 제목·내용이 다른 채널과 겹치지 않고 기준에 맞아요</div>')+
- fld(r.titleLabel||'제목',c.title,c.title?` · ${tl}자`:'')+fld('내용',c.text)+fld('태그',c.tags,` · ${tagN(c.tags)}개`)}</div></details>`};
+ fld('게시용 문구 · 제목 + 내용 + 태그',[c.title,c.text,id==='youtube'?'':c.tags].filter(Boolean).join('\n\n'),c.title?` · 제목 ${tl}자`:'')+(id==='youtube'&&c.tags?fld('YouTube Studio 검색 태그',c.tags,` · ${c.tags.split(',').length}개`):'')}</div></details>`};
 const show=()=>{if(!D)return;const h=location.hash.slice(1);let m,t,body;
  if(m=h.match(/^c-([a-z]+)-([a-z]+)$/)){t=m[1];body=catView(m[1],m[2])}
  else if(m=h.match(/^m-([a-z]+)(?:-([a-z]+))?$/)){t=m[1];body=mView(m[1],m[2])}
