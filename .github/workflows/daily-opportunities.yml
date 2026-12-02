@@ -1,6 +1,11 @@
 name: Daily opportunity announcements
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/daily-opportunities.yml'
+      - 'scripts/collect-opportunities.mjs'
   schedule:
     - cron: '0 6 * * *' # 15:00 Asia/Seoul
   workflow_dispatch:
@@ -21,6 +26,8 @@ jobs:
         with:
           node-version: 20
       - name: Collect announcements published today
+        env:
+          BIZINFO_SERVICE_KEY: ${{ secrets.BIZINFO_SERVICE_KEY }}
         run: node scripts/collect-opportunities.mjs
       - name: Commit updated site data
         run: |
