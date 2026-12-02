@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Collect same-day Korean opportunities for the "일" tab.
-const fs = require('node:fs');
-const path = require('node:path');
+import fs from 'node:fs';
+import path from 'node:path';
 
 const TZ = 'Asia/Seoul';
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
