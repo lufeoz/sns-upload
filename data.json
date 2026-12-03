@@ -3426,6 +3426,81 @@
   ],
   "jobs": [
     {
+      "t": "서울청담초 방과후교실 개인위탁 외부강사 채용 공고",
+      "o": "서울청담초등학교",
+      "src": "서울교육일자리포털",
+      "ty": "외부강사",
+      "loc": "서울 강남구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-03",
+      "due": "2026-12-10",
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=115824",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-10",
+      "g": "학교·교육기관"
+    },
+    {
+      "t": "서울대동초 다문화 미술교육 협력강사 공모",
+      "o": "서울대동초등학교",
+      "src": "서울교육일자리포털",
+      "ty": "협력강사",
+      "loc": "서울 영등포구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-03",
+      "due": "2026-12-10",
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=115855",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-10",
+      "g": "학교·교육기관"
+    },
+    {
+      "t": "(송례중) 시간강사 채용(기술가정)",
+      "o": "서울송례중학교",
+      "src": "서울교육일자리포털",
+      "ty": "시간강사",
+      "loc": "서울 송파구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-03",
+      "due": "2026-12-06",
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=115857",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-06",
+      "g": "학교·교육기관"
+    },
+    {
+      "t": "(청파유)2026학년도 겨울방학 중 방과후 과정(에듀케어) 대체강사 채용 공고",
+      "o": "서울청파유치원",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 용산구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-03",
+      "due": "2026-12-06",
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=115858",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-06",
+      "g": "학교·교육기관"
+    },
+    {
+      "t": "(염경병유)2026 서울염경초등학교병설유치원 학년말 방학 에듀케어 대체강사 채용 공고",
+      "o": "서울염경초등학교병설유치원",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 강서구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-03",
+      "due": "2026-12-27",
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=115860",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-27",
+      "g": "학교·교육기관"
+    },
+    {
       "t": "용인시 2027학년도 효자초등학교 돌봄교실 특기적성 프로그램강사 채용",
       "o": "효자초등학교",
       "src": "강사알리미",
@@ -4332,9 +4407,59 @@
       "나라일터 공공 채용",
       "https://www.gojobs.go.kr",
       "중앙·지방 공공기관 및 교육기관 모집 공고"
+    ],
+    [
+      "서울교육일자리포털 강사 공고",
+      "https://work.sen.go.kr/work/search/recInfo/BD_selectSrchRecInfo.do",
+      "서울 학교·유치원·교육기관의 강사·시간강사·협력강사 모집 (등록일·마감 자동 확인)"
+    ],
+    [
+      "서울교육일자리포털 OpenAPI",
+      "https://www.data.go.kr/data/15127948/openapi.do",
+      "서울시교육청 공식 공고 API (인증키 등록 시 연계 가능, 공개 목록은 키 없이 수집)"
+    ],
+    [
+      "피지컬박스 AI 기업교육 강사",
+      "https://www.physicbox.com/notice/ai-instructor-recruitment",
+      "기업·공공기관·대학 대상 생성형 AI 강사 상시 모집"
+    ],
+    [
+      "AI114 강사 지원",
+      "https://ai114.or.kr/instructor-apply",
+      "기업·기관·학교 대상 생성형 AI·업무자동화 강사 인력풀 등록"
+    ],
+    [
+      "휴넷 AI 클래스 운영",
+      "https://hunet.ninehire.site/job_posting/eRpeD5Lv",
+      "기업 AI 교육 과정 운영 프리랜서 공고"
+    ],
+    [
+      "신덱스 강사 모집",
+      "https://synnex.kr/instructor-recruitments/17",
+      "기업 IT·AI 교육 강사 및 클래스 운영 모집"
+    ],
+    [
+      "AX Labs 강사·코치 지원",
+      "https://theaxlabs.com/careers?type=always-open",
+      "기업 AI 전환·에이전트·코딩 자동화 교육 강사/코치 상시 지원"
+    ],
+    [
+      "한국생산성본부 AI 강사 모집",
+      "https://www.kpc.or.kr/kpc/PTWHP004_noti_view.do?npno=28136&page=&search_div=&search_gubun=&search_keyword=",
+      "직무별 AI 활용 교육 강사·파트너 모집 안내"
+    ],
+    [
+      "인천교육청 구인 공고",
+      "https://www.ice.go.kr/ice/na/ntt/selectNttList.do?bbsId=1981&mi=10994",
+      "학교 시간강사·방과후·외부강사 채용 공고"
+    ],
+    [
+      "부산교육청 방과후학교 강사 공고",
+      "https://home.pen.go.kr/aftersc/main.do",
+      "부산 학교 방과후·디지털 교육 강사 공고"
     ]
   ],
-  "jobsUpdated": "2026-12-03 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API (기업마당 API 키 미설정) · 일부 소스 오류: CareerDay: CareerDay listing structure changed or no public listings found",
+  "jobsUpdated": "2026-12-03 · 서울교육일자리포털 오늘자 강사 공고 즉시 반영 · 매일 15:00 Asia/Seoul 자동 수집",
   "gigSites": [
     [
       "커리어데이",
@@ -4422,6 +4547,16 @@
       "서울시50플러스포털",
       "https://www.50plus.or.kr",
       "강좌·교육·시니어 일자리 공고"
+    ],
+    [
+      "서울교육일자리포털 강사 공고",
+      "https://work.sen.go.kr/work/search/recInfo/BD_selectSrchRecInfo.do",
+      "서울 학교·유치원·교육기관의 강사·시간강사·협력강사 모집 (등록일·마감 자동 확인)"
+    ],
+    [
+      "서울교육일자리포털 OpenAPI",
+      "https://www.data.go.kr/data/15127948/openapi.do",
+      "서울시교육청 공식 공고 API (인증키 등록 시 연계 가능, 공개 목록은 키 없이 수집)"
     ]
   ]
 }
