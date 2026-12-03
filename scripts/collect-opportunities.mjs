@@ -1,7 +1,5 @@
-#!/usr/bin/env node
 // Collect same-day Korean opportunities for the "일" tab.
-import fs from 'node:fs';
-import path from 'node:path';
+
 
 const TZ = 'Asia/Seoul';
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -9,7 +7,7 @@ const file = path.join(process.cwd(), 'data.json');
 const data = JSON.parse(fs.readFileSync(file, 'utf8'));
 data.jobs ||= [];
 const seen = new Set(data.jobs.map(x => canonical(x.u)).filter(Boolean));
-const seenTitles = new Set(data.jobs.map(x => String(x.t||'').normalize('NFKC').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ko-KR')));
+const seenTitles = new Set(data.jobs.map(x => String(x.t||'').normalize('NFKC').replace(/\s+/g,' ').trim().toLocaleLowerCase('ko-KR')));
 const fetched = [];
 const failures = [];
 
@@ -45,7 +43,7 @@ function makeJob({title,url,source,published,description='',due=''}) {
   const po = dateOnly(published);
   if (!title || !url || !po || po !== today) return null;
   const key = canonical(url);
-  const titleKey = String(title).normalize('NFKC').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ko-KR');
+  const titleKey = String(title).normalize('NFKC').replace(/\s+/g,' ').trim().toLocaleLowerCase('ko-KR');
   if (seen.has(key) || seenTitles.has(titleKey)) return null;
   seen.add(key); seenTitles.add(titleKey);
   const text = `${title} ${description}`;
@@ -156,7 +154,6 @@ async function collectGangsalimi() {
         const dueMatch = text.match(/~\s*(20\d{2}[.\-/년 ]+\s*\d{1,2}[.\-/월 ]+\s*\d{1,2})/);
         const due = dueMatch ? dateOnly(dueMatch[1]) : deadline(text);
         const item = makeJob({title,url:detailUrl,source:'강사알리미',published,description:title,due});
-undefined
         if (!item) return;
         item.o = organization; item.ty = '강사 모집'; item.loc = location; item.k = 'training'; item.on = false;
         item.note = '강사알리미 공고 · 원문에서 자격·접수 확인';
