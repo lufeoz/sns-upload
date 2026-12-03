@@ -201,7 +201,7 @@ async function collectSeoulEducation() {
   console.log(`서울교육일자리포털: ${inspected}건 확인, 오늘 등록 ${count}건 수집`);
 }
 
-for (const [name, fn] of [['K-Startup',collectKstartup],['CareerDay',collectCareerday],['강사알리미',collectGangsalimi],['기업마당 API',collectBizinfo]]) {
+for (const [name, fn] of [['K-Startup',collectKstartup],['CareerDay',collectCareerday],['강사알리미',collectGangsalimi],['기업마당 API',collectBizinfo],['서울교육일자리포털',collectSeoulEducation]]) {
   try { await fn(); } catch (error) { failures.push(`${name}: ${error.message}`); console.error(`WARN ${name}: ${error.message}`); }
 }
 const enabledCollectorCount = process.env.BIZINFO_SERVICE_KEY ? 5 : 4;
