@@ -242,7 +242,7 @@ const top=t=>{const n={daily:(D.items||[]).filter(x=>x.blog==='daily'&&todo(x)).
  <nav class="tabs">${Object.keys(TAB).map(k=>`<button data-h="${k}" class="${k===t?'on':''}">${TAB[k]}${n[k]?`<b>${n[k]}</b>`:''}</button>`).join('')}</nav></header>`};
 const manage=s=>`<div class="sw"><button data-h="campaign" class="${s==='campaign'?'on':''}">체험단</button><button data-h="neighbor" class="${s==='neighbor'?'on':''}">이웃 추가</button></div>`+(s==='campaign'?camp():nb());
 const page=(title,sub,body,back)=>`<div style="margin-top:18px"><button class="back" data-h="${back}">← ${TAB[back]}</button><div class="ttl">${e(title)}</div>${sub}</div>${body}`;
-const SK=['n','reg','kind','addr','u','types','price','notice','rs','re','ann','con','mv','tel','src','deal','star','note','link'];
+const SK=['n','reg','kind','addr','u','types','price','notice','rs','re','ann','con','mv','tel','src','deal','star','note','link','found'];
 const subsList=()=>(D.subs||[]).map(x=>{const o=Object.fromEntries(SK.map((k,i)=>[k,x[i]]));o.rs0=o.rs;if(!o.rs)o.rs=o.re;return o});
 let SF='전체';
 const subsView=cid=>{const today=new Date().toLocaleDateString('sv'),md=s=>s?s.slice(5).replace('-','/'):'',dd=s=>Math.round((new Date(s)-new Date(today))/864e5);
@@ -250,7 +250,7 @@ const subsView=cid=>{const today=new Date().toLocaleDateString('sv'),md=s=>s?s.s
  const kc=k=>/무순위/.test(k)?'mu':/불법/.test(k)?'re':'im';
  const card=x=>{const st=!x.re?'<span class="dd w">공고 확인</span>':x.re>=today?(x.rs0&&x.rs0>today?`<span class="dd">D-${dd(x.rs0)}</span>`:`<span class="dd">${x.re===today?'오늘 마감':'마감 D-'+dd(x.re)}</span>`):`<span class="dd w">발표 ${md(x.ann)}</span>`;
   return `<div class="sc ${x.star?'star':''}"><div class="sc-h"><span class="kb ${x.deal==='매매'?'buy':'rent'}">${e(x.deal==='매매'?'매매 · 분양':'임대')}</span><span class="rg">${e(x.reg)} · ${e(x.src)}</span>${st}</div>
-  <div class="sc-n">${x.star?'<span class="st8">⭐</span>':''}${e(x.n)}</div><div class="sc-a">${e(x.kind)} · 📍 ${e(x.addr)}</div>
+  <div class="sc-n">${x.star?'<span class="st8">⭐</span>':''}${x.found===today?'<span class="dd" style="background:#fff2a8;color:#785900">🆕 오늘 등록</span>':''}${e(x.n)}</div><div class="sc-a">${e(x.kind)} · 📍 ${e(x.addr)}</div>
   ${x.u||x.price?`<div class="sc-i">${x.u?`<b>${x.u}세대</b> · `:''}${e(x.types)}</div>${x.price?`<div class="sc-i">💰 ${e(x.price)}</div>`:''}`:''}
   ${x.note?`<div class="sc-note ${x.star?'hi':''}">${e(x.note)}</div>`:''}
   <div class="sc-t">${x.rs0?`<span>접수<b>${md(x.rs0)}${x.re!==x.rs0?'~'+md(x.re):''}</b></span>`:x.re?`<span>마감<b>${md(x.re)}</b></span>`:'<span>접수<b>공고문</b></span>'}<span>발표<b>${x.ann?md(x.ann):'-'}</b></span><span>계약<b>${x.con?md(x.con):'-'}</b></span></div>
@@ -326,9 +326,9 @@ const campOld=()=>{const a=D.campaigns||[],rt=x=>x.slots?x.applicants/x.slots:9;
  `<h3 class="g">체험단 사이트 전체 ${(D.sites||[]).length}곳</h3><div class="plain">${plain}</div>`};
 let CF='전체';
 const CAT={'맛집':['🍲','#fff1e6'],'카페·디저트':['🍰','#fdf0f4'],'술집·바':['🍸','#efeefe'],'뷰티':['💇','#fdeef7'],'운동':['🏋️','#e9f7ef'],'체험·클래스':['🎨','#eaf4fe'],'상담·운세':['🔮','#f3edfd'],'기타':['🎁','#f1f2f4']};
-const REG=[['gs','강남 · 서초'],['se','서울 동남권','송파 · 강동'],['bd','분당 · 판교'],['gg','경기 동남권','성남 · 하남 · 용인 · 수원 · 이천 · 여주'],['rest','그 외 지역','15만원 이상이면서 경쟁률 낮은 것만']];
+const REG=[['gs','강남 · 서초'],['se','서울 동남권','송파 · 강동'],['ne','서울 동북권','동대문 · 성북 · 노원'],['bd','분당 · 판교'],['gg','경기 동남권','성남 · 하남 · 용인 · 수원 · 이천 · 여주'],['rest','그 외 지역','15만원 이상이면서 경쟁률 낮은 것만']];
 const camp=()=>{if(!D.camp2)return campOld();
- const K=['n','r','c','o','s','ch','a','m','v','due','rv','u','loc'];const raw=D.camp2.map(x=>Object.fromEntries(K.map((k,i)=>[k,x[i]])));
+ const K=['n','r','c','o','s','ch','a','m','v','due','rv','u','loc','found'];const raw=D.camp2.map(x=>Object.fromEntries(K.map((k,i)=>[k,x[i]])));
  const today=new Date().toLocaleDateString('sv'),dd=s=>Math.round((new Date(s)-new Date(today))/864e5),md=s=>s.slice(5).replace('-','/');
  // 모집 끝난 건 빼고, 마감이 오늘~3일 남은 것만
  const all=raw.filter(x=>{const n=dd(x.due);return n>=0&&n<=3});
@@ -339,7 +339,7 @@ const camp=()=>{if(!D.camp2)return campOld();
   const badge=d<0?'<span class="cbadge off">모집 끝</span>':d===0?'<span class="cbadge hot">오늘 마감</span>':`<span class="cbadge">D-${d}</span>`;
   const rvTxt=x.rv?(/^\d{4}-/.test(x.rv)?`리뷰 ${md(x.rv)}까지`:`리뷰 ${e(x.rv)}`):'리뷰 마감은 페이지 확인';
   return `<a class="cc" href="${/^https?:/.test(x.u||'')?e(x.u):'#'}" target="_blank" rel="noopener">
-  <div class="cc-top" style="background:${bg}"><span class="cc-ic">${ic}</span>${badge}${x.v>=100000?`<span class="cval">${won(x.v)}</span>`:''}</div>
+  <div class="cc-top" style="background:${bg}"><span class="cc-ic">${ic}</span>${badge}${x.found===today?'<span class="cbadge" style="background:#fff2a8;color:#785900">🆕 오늘 발견</span>':''}${x.v>=100000?`<span class="cval">${won(x.v)}</span>`:''}</div>
   <div class="cc-b"><div class="cc-cat">${e(x.c)} · ${e(x.loc)}</div><div class="cc-n">${e(x.n)}</div><div class="cc-o">${e(x.o)}</div>
   <div class="cc-m">${e(x.s)} · ${e(x.ch)}</div></div>
   <div class="cc-f"><span class="${r<=.2?'lo':''}"><b>${x.a}</b>/${x.m}명 신청</span><span>${rvTxt}</span></div></a>`};
