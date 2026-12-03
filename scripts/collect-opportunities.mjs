@@ -133,7 +133,7 @@ async function collectGangsalimi() {
   const html = await get('https://www.gangsalimi.com/postings');
   const links = [...html.matchAll(/<a\b[^>]*href=["'](\/postings\/[0-9a-f-]{36})["'][^>]*>([\s\S]*?)<\/a>/gi)];
   if (!links.length) throw new Error('Gangsalimi listing contains no public posting links');
-  const candidates = links.filter(([, , body]) => /(?:새글\s*\d+|\bNEW\b)/i.test(clean(body))).slice(0, 40);
+  const candidates = links.slice(0, 30);
   let count = 0;
   for (let i = 0; i < candidates.length; i += 4) {
     await Promise.all(candidates.slice(i, i + 4).map(async ([, pathName, body]) => {
@@ -163,7 +163,7 @@ async function collectGangsalimi() {
       }
     }));
   }
-  console.log(`Gangsalimi: ${links.length} listings, ${candidates.length} new/updated details checked, ${count} published today`);
+  console.log(`Gangsalimi: ${links.length} listings, ${candidates.length} recent details checked, ${count} published today`);
 }
 for (const [name, fn] of [['K-Startup',collectKstartup],['CareerDay',collectCareerday],['강사알리미',collectGangsalimi],['기업마당 API',collectBizinfo]]) {
   try { await fn(); } catch (error) { failures.push(`${name}: ${error.message}`); console.error(`WARN ${name}: ${error.message}`); }
