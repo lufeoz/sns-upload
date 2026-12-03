@@ -68,6 +68,8 @@ async function collectKstartup() {
     const title = clean(tag('title'));
     let url = clean(tag('link')).replace(/^<!\[CDATA\[|\]\]>$/g,'');
     if (!url) url = body.match(/<link[^>]+href=["']([^"']+)["']/i)?.[1] || '';
+    // K-Startup RSS mostly lists programs for applicants; only retain actual instructor/mentor recruitment.
+    if (!/(강사|강연자|교육강사|외부강사|위탁강사|멘토|튜터)/i.test(title) || !/(모집|채용|공고|공개|위촉|인력풀|등록)/i.test(title)) continue;
     const published = clean(tag('pubDate') || tag('published') || tag('updated') || tag('dc:date'));
     const item = makeJob({title,url,source:'K-Startup',published,description:clean(tag('description') || tag('summary'))});
     if (item) { fetched.push(item); count++; }

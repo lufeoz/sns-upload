@@ -3618,38 +3618,6 @@
       "note": "강사알리미 공고 · 원문에서 자격·접수 확인"
     },
     {
-      "t": "2026 우송대학교 AI 활용 LOCAL 창업교육",
-      "o": "K-Startup",
-      "src": "K-Startup",
-      "ty": "모집 공고",
-      "loc": "온라인 · 상세 공고 확인",
-      "near": false,
-      "on": true,
-      "k": "training",
-      "po": "2026-12-03",
-      "add": "2026-12-03",
-      "due": "",
-      "dueUnknown": true,
-      "u": "http://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&id=179951",
-      "note": "오늘 게시 · 원문에서 자격·마감 확인"
-    },
-    {
-      "t": "경기창업혁신공간 서부권 「스담스담」(오픈 네트워킹) 5회차",
-      "o": "K-Startup",
-      "src": "K-Startup",
-      "ty": "모집 공고",
-      "loc": "온라인 · 상세 공고 확인",
-      "near": false,
-      "on": true,
-      "k": "grant",
-      "po": "2026-12-03",
-      "add": "2026-12-03",
-      "due": "",
-      "dueUnknown": true,
-      "u": "http://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&id=179950",
-      "note": "오늘 게시 · 원문에서 자격·마감 확인"
-    },
-    {
       "t": "2027 노년사회화교육사업 프로그램 강사 (76과목)",
       "o": "영등포노인종합복지관",
       "src": "복지넷",
@@ -4318,7 +4286,7 @@
     [
       "K-Startup 모집중 RSS",
       "https://www.k-startup.go.kr/web/contents/rss/bizpbanc-ongoing.do",
-      "창업·교육·공간·경진대회 등 공식 모집 공고 피드"
+      "강사·멘토 모집이 제목에 명시된 공고만 자동 수집 (일반 프로그램 참여 공고는 제외)"
     ],
     [
       "기업마당 지원사업 API",
