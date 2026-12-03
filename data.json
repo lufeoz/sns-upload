@@ -1475,7 +1475,7 @@
     }
   ],
   "picks": [],
-  "campaignsUpdated": "2026-12-03 22:20 Asia/Seoul · 체험단 24건 갱신 · 신청 마감일 기준 오늘~5일 내 항목",
+  "campaignsUpdated": "2026-12-03 22:25 Asia/Seoul · 체험단 24건 갱신 · 신청 마감일 기준 오늘~5일 내 항목",
   "campaigns": [],
   "camp2": [
     [
@@ -1690,7 +1690,7 @@
       "구매평·페이백",
       "클라우드리뷰",
       "쇼핑몰 리뷰",
-      62,
+      63,
       5,
       0,
       "2026-12-03",
@@ -3426,6 +3426,86 @@
   ],
   "jobs": [
     {
+      "t": "2027학년도 학교법인 예일학원(예일초) 기간제교사 채용 재공고",
+      "o": "예일초등학교",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 은평구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-03",
+      "add": "2026-12-03",
+      "due": "2026-12-07",
+      "dueUnknown": false,
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=115856",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-07"
+    },
+    {
+      "t": "2027학년도 학교법인 예일학원(예일디자인고) 기간제교사 채용 재공고",
+      "o": "예일디자인고등학교",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 은평구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-03",
+      "add": "2026-12-03",
+      "due": "2026-12-07",
+      "dueUnknown": false,
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=115835",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-07"
+    },
+    {
+      "t": "2027학년도 학교법인 예일학원 기간제교사 채용 재공고",
+      "o": "예일여자고등학교",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 은평구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-03",
+      "add": "2026-12-03",
+      "due": "2026-12-07",
+      "dueUnknown": false,
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=115853",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-07"
+    },
+    {
+      "t": "2026학년도 목운중학교 시간강사 채용 공고(체육 1명)",
+      "o": "목운중학교",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 양천구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-03",
+      "add": "2026-12-03",
+      "due": "2026-12-22",
+      "dueUnknown": false,
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=115830",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-22"
+    },
+    {
+      "t": "[긴급]연희중 기간제교원 채용 공고(기술가정)",
+      "o": "연희중학교",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 서대문구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-03",
+      "add": "2026-12-03",
+      "due": "2026-12-06",
+      "dueUnknown": false,
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=115829",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-06"
+    },
+    {
       "t": "서울청담초 방과후교실 개인위탁 외부강사 채용 공고",
       "o": "서울청담초등학교",
       "src": "서울교육일자리포털",
@@ -4459,7 +4539,7 @@
       "부산 학교 방과후·디지털 교육 강사 공고"
     ]
   ],
-  "jobsUpdated": "2026-12-03 · 서울교육일자리포털 오늘자 강사 공고 즉시 반영 · 매일 15:00 Asia/Seoul 자동 수집",
+  "jobsUpdated": "2026-12-03 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API (기업마당 API 키 미설정) · 일부 소스 오류: CareerDay: CareerDay listing structure changed or no public listings found",
   "gigSites": [
     [
       "커리어데이",
