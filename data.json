@@ -3427,10 +3427,10 @@
   "jobs": [
     {
       "t": "화성시 2027학년도 초등 돌봄교실 단체프로그램 강사 모집 공고",
-      "o": "강사\",\"강사 구직\"]},{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"name\":\"강사알리미\",\"url\":\"https://gangsalimi.com\",\"description\":\"전국 청소년수련관·문화의집·재단의 강사 채용 공고를 매일 아침 10시 카카오톡으로. 관심",
+      "o": "구봉초등학교",
       "src": "강사알리미",
       "ty": "강사 모집",
-      "loc": "·분야 맞춤 알림, 무료 구독.\",\"knowsAbout\":[\"방과후 강사 채용\",\"예술강사 채용\",\"시간강사 채용\",\"청소년수련기관 강사\",\"강사 구직\"]},{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"name\":\"강사알리미\",\"url\":\"https://gangsalimi.com\",\"description\":\"전국 청소년수련관·문화의집·재단의 강사 채용 공고를 매일 아침 10시 카카오톡으로. 관심 지역·분야 맞춤 알림, 무료 구독.\",\"inLanguage\":\"ko-KR\"}] {\"@context\":\"https://schema.org/\",\"@type\":\"JobPosting\",\"title\":\"화성시 2027학년도 초등 돌봄교실 단체프로그램 강사 모집 공고\",\"description\":\"화성시 구봉초등학교에서 돌봄교실 독서북아트 단체프로그램 강사 1명을 모집한다. 차시당 40,000원의 강사비가 지급된다. 자세한 내용은 원문·첨부파일 확인\",\"datePosted\":\"2026-12-03\",\"hiringOrganization\":{\"@type\":\"Organization\",\"name\":\"구봉초등학교\"},\"jobLocation\":{\"@type\":\"Place\",\"address\":{\"@type\":\"PostalAddress\",\"addressCountry\":\"KR\",\"addressRegion\":\"경기\",\"addressLocality\":\"화성시\"}},\"identifier\":{\"@type\":\"PropertyValue\",\"name\":\"구봉초등학교\",\"value\":\"af03de50-dded-439a-be93-b6eac7ac037d\"},\"directApply\":false,\"validThrough\":\"2026-12-14\",\"employmentType\":\"CONTRACTOR\",\"baseSalary\":{\"@type\":\"MonetaryAmount\",\"currency\":\"KRW\",\"value\":{\"@type\":\"QuantitativeValue\",\"value\":40000,\"unitText\":\"HOUR\"}}} 강사알리미 강사 가이드 공고 목록 구봉초등학교 · 경기 화성시 화성시 2027학년도 초등 돌봄교실 단체프로그램 강사 모집 공고 기관 구봉초등학교 지역 경기 화성시",
+      "loc": "경기 화성시",
       "near": false,
       "on": false,
       "k": "training",
@@ -3438,7 +3438,7 @@
       "add": "2026-12-03",
       "due": "2026-12-14",
       "dueUnknown": false,
-      "u": "https://www.gangsalimi.com/",
+      "u": "https://www.gangsalimi.com/postings/af03de50-dded-439a-be93-b6eac7ac037d",
       "note": "강사알리미 공고 · 원문에서 자격·접수 확인"
     },
     {

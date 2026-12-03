@@ -147,13 +147,14 @@ async function collectGangsalimi() {
         const published = publishedMatch ? dateOnly(publishedMatch[1]) : '';
         if (published !== today) return;
         const title = clean(detail.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || listTitle).replace(/^(?:새글\s*\d+|NEW)\s*/i, '');
-        const original = detail.match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>[\s\S]*?원문 공고 보기/i)?.[1] || '';
-        const link = original ? new URL(decode(original), detailUrl).toString() : detailUrl;
+        const organization = detail.match(/"hiringOrganization":\{"@type":"Organization","name":"([^"]+)"/i)?.[1] || '강사알리미';
+        const locationMatch = detail.match(/"addressRegion":"([^"]+)"\s*,\s*"addressLocality":"([^"]+)"/i);
+        const location = locationMatch ? `${locationMatch[1]} ${locationMatch[2]}` : '전국 · 원문 확인';
+        // Keep the public Gangsalimi detail page as the reliable source link.
+        const item = makeJob({title,url:detailUrl,source:'강사알리미',published,description:title,due});
         const dueMatch = text.match(/~\s*(20\d{2}[.\-/년 ]+\s*\d{1,2}[.\-/월 ]+\s*\d{1,2})/);
         const due = dueMatch ? dateOnly(dueMatch[1]) : deadline(text);
-        const organization = text.match(/기관\s*([^|]+?)\s*(?:지역|고용형태)/i)?.[1]?.trim() || '강사알리미';
-        const location = text.match(/지역\s*([^|]+?)\s*(?:고용형태|게시일)/i)?.[1]?.trim() || '전국 · 원문 확인';
-        const item = makeJob({title,url:link,source:'강사알리미',published,description:text,due});
+undefined
         if (!item) return;
         item.o = organization; item.ty = '강사 모집'; item.loc = location; item.k = 'training'; item.on = false;
         item.note = '강사알리미 공고 · 원문에서 자격·접수 확인';
