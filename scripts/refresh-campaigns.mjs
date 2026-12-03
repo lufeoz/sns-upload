@@ -25,6 +25,10 @@ const decode = s => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"
   .replace(/&#39;|&#x27;/gi, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
 const plain = s => decode(String(s || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+const attr = (html, name) => {
+  const m = html.match(new RegExp('\\b' + name + '=["\\']([^"\\']*)["\\']', 'i'));
+  return m ? plain(m[1]) : '';
+};
 function dateValue(month, day) {
   let year = Number(today.slice(0, 4));
   let iso = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
@@ -32,7 +36,7 @@ function dateValue(month, day) {
   return iso;
 }
 function valueNumber(text) {
-  const m = text.match(/([\d,]+(?:\.\d+)?)\s*(만원|만 원|원|P)\b?/i);
+  const m = text.match(/([\\d,]+(?:\\.\\d+)?)\\s*(만원|만 원|원|P)/i);
   if (!m) return 0;
   const n = Number(m[1].replace(/,/g, ''));
   return Math.round(m[2].startsWith('만') ? n * 10000 : n);
