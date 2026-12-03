@@ -1,6 +1,6 @@
 {
   "sample": false,
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "blogs": [
     {
       "id": "daily",
@@ -1475,7 +1475,7 @@
     }
   ],
   "picks": [],
-  "campaignsUpdated": "2026-12-02 16:23 Asia/Seoul · 94개 목록 점검 · 마감 지난 공고 제외 · 각 원문에서 최신 조건 확인",
+  "campaignsUpdated": "2026-12-03 17:09 Asia/Seoul · 94개 목록 점검 · 마감 지난 공고 제외 · 각 원문에서 최신 조건 확인",
   "campaigns": [],
   "camp2": [
     [
@@ -5356,7 +5356,7 @@
       "예술 창작·공모·지원사업 공고"
     ]
   ],
-  "jobsUpdated": "2026-12-02 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 기업마당 API (기업마당 API 키 미설정) · 일부 소스 오류: CareerDay: CareerDay listing structure changed or no public listings found",
+  "jobsUpdated": "2026-12-03 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 기업마당 API (기업마당 API 키 미설정) · 일부 소스 오류: CareerDay: CareerDay listing structure changed or no public listings found",
   "gigSites": [
     [
       "커리어데이",
