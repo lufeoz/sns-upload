@@ -62,10 +62,10 @@ function parseCampaigns(html) {
     if (!link) continue;
     const title = plain(link[2]);
     const meta = card.match(/<span\b[^>]*title=["']([^"']+)["'][^>]*>/i);
-    const bits = (meta ? plain(meta[1]) : '').split(/\s*[·•]\s*/);
+    const bits = (meta ? plain(meta[1]) : '').split(/\s+[·•]\s+/);
     const source = bits[0] || '엔조잇';
     const sourceCategory = bits[1] || '';
-    const location = bits.slice(2).join(' ') || '전국';
+    const location = (bits.slice(2).join(' ') || '전국').replace(/\s+(?:NEW|마감 연장|프리미어 전용)\b/g, '').trim() || '전국';
     const cardText = plain(card);
     const dateText = card.match(/신청\s*~\s*(\d{1,2})\/(\d{1,2})/);
     if (!dateText) continue;
@@ -73,8 +73,9 @@ function parseCampaigns(html) {
     const offset = (Date.parse(due + 'T00:00:00Z') - todayUTC) / DAY;
     if (offset < 0 || offset > 5) continue;
     const counts = cardText.match(/([\d,]+)\s*\/\s*([\d,]+)명/);
+    const slotsOnly = cardText.match(/모집\s*([\d,]+)명/);
     const applicants = counts ? Number(counts[1].replace(/,/g,'')) : 0;
-    const slots = counts ? Number(counts[2].replace(/,/g,'')) : 0;
+    const slots = counts ? Number(counts[2].replace(/,/g,'')) : slotsOnly ? Number(slotsOnly[1].replace(/,/g,'')) : 0;
     const channelTag = card.match(/class=["'][^"']*tag[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
     const channel = channelTag ? plain(channelTag[1]) : '공고 원문';
     const valueTag = card.match(/<span\b[^>]*class=["'][^"']*value[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
