@@ -47,7 +47,7 @@ function groupFor(location) {
   if (/관악/.test(value)) return 'gwanak';
   if (/동작/.test(value)) return 'dongjak';
   if (/서초/.test(value)) return 'seocho';
-  if (/분당/.test(value)) return 'bundang';
+  if (/분당|판교/.test(value)) return 'bundang';
   if (/수지구|용인.*수지/.test(value)) return 'sujigu';
   if (/성남/.test(value)) return 'seongnam';
   return 'rest';
@@ -104,18 +104,42 @@ function parseCampaigns(html) {
   return rows;
 }
 
+const PRIORITY_REGIONS = [
+  ['강남구', '11680'], ['송파구', '11710'], ['강동구', '11740'],
+  ['중구', '11140'], ['종로구', '11110'], ['관악구', '11620'],
+  ['동작구', '11590'], ['서초구', '11650'], ['분당', '41135'],
+  ['용인 수지구', '41465'], ['성남', '41130'],
+];
+// Area-filtered closing listings broaden coverage beyond Enjoeat's first global page.
+// The national underfilled listing is included for other regions; the 2:1 rule below is verified locally.
+const CAMPAIGN_URLS = [
+  ...PRIORITY_REGIONS.map(([, code]) => `https://enjoeat.com/campaign?preset=closing&region=${code}`),
+  'https://enjoeat.com/campaign?preset=under',
+];
+const headers = { 'user-agent': 'sns-upload-opportunity-refresh/1.0 (+https://sns-upload.pages.dev)' };
 let fetchedRows = [];
 let refreshError = '';
-try {
-  const response = await fetch(ENJOEAT_CLOSING, {
-    headers: { 'user-agent': 'sns-upload-opportunity-refresh/1.0 (+https://sns-upload.pages.dev)' },
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!response.ok) throw new Error(`Enjoeat returned HTTP ${response.status}`);
-  fetchedRows = parseCampaigns(await response.text());
-  if (!fetchedRows.length) throw new Error('No upcoming campaign cards with readable application deadlines were found');
-} catch (error) {
-  refreshError = String(error?.message || error).slice(0, 180);
+const failures = [];
+for (let i = 0; i < CAMPAIGN_URLS.length; i += 3) {
+  const batch = await Promise.all(CAMPAIGN_URLS.slice(i, i + 3).map(async url => {
+    try {
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const rows = parseCampaigns(await response.text());
+      return { url, rows };
+    } catch (error) {
+      return { url, error: String(error?.message || error).slice(0, 100) };
+    }
+  }));
+  for (const result of batch) {
+    if (result.error) failures.push(`${new URL(result.url).searchParams.get('region') || '전국'}: ${result.error}`);
+    else fetchedRows.push(...result.rows);
+  }
+}
+if (!fetchedRows.length) {
+  refreshError = failures.length
+    ? `모든 엔조잇 목록 수집 실패: ${failures.slice(0, 3).join('; ')}`
+    : '오늘~5일 내 마감되는 공고를 찾지 못했습니다';
   console.error(`Campaign refresh failed; keeping the existing campaign snapshot: ${refreshError}`);
 }
 
@@ -166,7 +190,7 @@ if (!sourceHosts.has('enjoeat.com')) {
 const imported = refreshError ? 0 : fetchedRows.length;
 data.campaignsUpdated = refreshError
   ? `${today} ${clock} Asia/Seoul · 자동 갱신 실패 · 기존 ${data.camp2.length}개 목록 유지 · ${refreshError}`
-  : `${today} ${clock} Asia/Seoul · 체험단 ${imported}건 갱신 · 신청 마감일 오늘~5일 · 우선지역 11곳 / 그 외 경쟁률 2:1 이하`;
+  : `${today} ${clock} Asia/Seoul · 체험단 ${imported}건 갱신 · 신청 마감일 오늘~5일 · 우선지역 11곳 / 그 외 경쟁률 2:1 이하${failures.length ? ` · 일부 수집 실패 ${failures.length}곳` : ''}`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log(`Campaign refresh ${refreshError ? 'failed safely' : 'complete'}: ${imported} fetched, ${data.camp2.length} active unique entries (${beforeCleanup - data.camp2.length} removed as expired or duplicate).`);
