@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Keep the current 체험단 snapshot tidy and refresh its run marker.
-// Campaign sources do not expose a documented open feed for unattended ingestion.
+// Refresh upcoming 체험단 campaigns from Enjoeat's public, server-rendered closing-soon list.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -19,57 +18,138 @@ const data = JSON.parse(fs.readFileSync(file, 'utf8'));
 data.camp2 = Array.isArray(data.camp2) ? data.camp2 : [];
 data.sites = Array.isArray(data.sites) ? data.sites : [];
 
-function host(value) {
-  try { return new URL(value).hostname.replace(/^www\./i, '').toLowerCase(); }
-  catch { return ''; }
+const ENJOEAT_CLOSING = 'https://enjoeat.com/campaign?preset=closing';
+const DAY = 86400000;
+const todayUTC = Date.parse(`${today}T00:00:00Z`);
+const decode = s => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
+  .replace(/&#39;|&#x27;/gi, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+const plain = s => decode(String(s || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+const attr = (html, name) => {
+  const m = html.match(new RegExp('\\b' + name + '=["\\']([^"\\']*)["\\']', 'i'));
+  return m ? plain(m[1]) : '';
+};
+function dateValue(month, day) {
+  let year = Number(today.slice(0, 4));
+  let iso = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  if (Date.parse(iso + 'T00:00:00Z') < todayUTC - 180 * DAY) iso = `${year + 1}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  return iso;
+}
+function valueNumber(text) {
+  const m = text.match(/([\d,]+(?:\.\d+)?)\s*(만원|만 원|원|P)\b?/i);
+  if (!m) return 0;
+  const n = Number(m[1].replace(/,/g, ''));
+  return Math.round(m[2].startsWith('만') ? n * 10000 : n);
+}
+function groupFor(location) {
+  if (/강남|서초/.test(location)) return 'gs';
+  if (/송파|강동/.test(location)) return 'se';
+  if (/동대문|성북|노원/.test(location)) return 'ne';
+  if (/분당|판교/.test(location)) return 'bd';
+  if (/성남|하남|용인|수원|이천|여주/.test(location)) return 'gg';
+  return 'rest';
+}
+function categoryFor(sourceCategory) {
+  if (/맛집/.test(sourceCategory)) return '맛집';
+  if (/카페|디저트/.test(sourceCategory)) return '카페·디저트';
+  if (/뷰티|건강/.test(sourceCategory)) return '뷰티';
+  if (/운동|스포츠/.test(sourceCategory)) return '운동';
+  if (/문화|클래스|체험/.test(sourceCategory)) return '체험·클래스';
+  if (/상담|운세/.test(sourceCategory)) return '상담·운세';
+  return '기타';
+}
+function parseCampaigns(html) {
+  const cards = html.match(/<article\b[\s\S]*?<\/article>/gi) || [];
+  const rows = [];
+  for (const card of cards) {
+    const link = card.match(/<a\b[^>]*href=["'](\/campaign\/c\/[^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
+    if (!link) continue;
+    const title = plain(link[2]);
+    const meta = card.match(/<span\b[^>]*title=["']([^"']+)["'][^>]*>/i);
+    const bits = (meta ? plain(meta[1]) : '').split(/\s*[·•]\s*/);
+    const source = bits[0] || '엔조잇';
+    const sourceCategory = bits[1] || '';
+    const location = bits.slice(2).join(' ') || '전국';
+    const cardText = plain(card);
+    const dateText = card.match(/신청\s*~\s*(\d{1,2})\/(\d{1,2})/);
+    if (!dateText) continue;
+    const due = dateValue(Number(dateText[1]), Number(dateText[2]));
+    const offset = (Date.parse(due + 'T00:00:00Z') - todayUTC) / DAY;
+    if (offset < 0 || offset > 5) continue;
+    const counts = cardText.match(/([\d,]+)\s*\/\s*([\d,]+)명/);
+    const applicants = counts ? Number(counts[1].replace(/,/g,'')) : 0;
+    const slots = counts ? Number(counts[2].replace(/,/g,'')) : 0;
+    const channelTag = card.match(/class=["'][^"']*tag[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
+    const channel = channelTag ? plain(channelTag[1]) : '공고 원문';
+    const valueTag = card.match(/<span\b[^>]*class=["'][^"']*value[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
+    const reward = valueTag ? plain(valueTag[1]) : '';
+    const review = cardText.match(/리뷰\s*~\s*(\d{1,2})\/(\d{1,2})/);
+    const reviewDue = review ? dateValue(Number(review[1]), Number(review[2])) : null;
+    rows.push([
+      title, groupFor(location), categoryFor(sourceCategory), reward || sourceCategory || '원문에서 조건 확인',
+      source, channel, applicants, slots, valueNumber(reward), due, reviewDue,
+      new URL(link[1], 'https://enjoeat.com').toString(), location, null,
+    ]);
+  }
+  return rows;
 }
 
-function canonical(value) {
-  try {
-    const url = new URL(value);
-    url.hash = '';
-    for (const key of [...url.searchParams.keys()]) {
-      if (/^(utm_|fbclid|gclid)/i.test(key)) url.searchParams.delete(key);
-    }
-    return url.toString().replace(/\/$/, '');
-  } catch { return ''; }
+let fetchedRows = [];
+let refreshError = '';
+try {
+  const response = await fetch(ENJOEAT_CLOSING, {
+    headers: { 'user-agent': 'sns-upload-opportunity-refresh/1.0 (+https://sns-upload.pages.dev)' },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error(`Enjoeat returned HTTP ${response.status}`);
+  fetchedRows = parseCampaigns(await response.text());
+  if (!fetchedRows.length) throw new Error('No upcoming campaign cards with readable application deadlines were found');
+} catch (error) {
+  refreshError = String(error?.message || error).slice(0, 180);
+  console.error(`Campaign refresh failed; keeping the existing campaign snapshot: ${refreshError}`);
 }
 
-const before = data.camp2.length;
 const seen = new Set();
-data.camp2 = data.camp2.filter(row => {
-  if (!Array.isArray(row) || row.length < 12 || !row[0] || !row[11]) return false;
-  const due = String(row[10] || '');
-  if (/^20\d{2}-\d{2}-\d{2}$/.test(due) && due < today) return false;
-  const key = canonical(row[11]);
-  if (!key || seen.has(key)) return false;
-  seen.add(key);
-  return true;
-});
-
-// Keep useful direct destinations visible in the site's 체험단 directory.
-// These are link-only sources; their campaign data is not copied or scraped.
-const addedSources = [
-  ['리뷰노트', 'https://www.reviewnote.co.kr/campaigns', '맛집·배송·뷰티·생활 체험단 (원문 확인)'],
-  ['엔조잇 체험단 모아보기', 'https://enjoeat.com/campaign', '여러 체험단 플랫폼의 공개 목록을 직접 확인'],
-];
-const sourceHosts = new Set();
-data.sites = data.sites.filter(row => {
-  const key = host(row?.[1]);
-  if (!key || sourceHosts.has(key)) return false;
-  sourceHosts.add(key);
-  return true;
-});
-const knownSites = new Set(sourceHosts);
-for (const row of addedSources) {
-  const key = host(row[1]);
-  if (!knownSites.has(key)) {
-    data.sites.push(row);
-    knownSites.add(key);
+if (!refreshError) {
+  // Replace the previous Enjoeat snapshot with the current upcoming cards; retain other sources.
+  const retained = data.camp2.filter(row => !String(row?.[11] || '').startsWith('https://enjoeat.com/campaign/c/'));
+  for (const row of retained) {
+    const key = String(row?.[11] || '').replace(/[?#].*$/, '');
+    if (key) seen.add(key);
+  }
+  data.camp2 = retained;
+  for (const row of fetchedRows) {
+    const key = String(row[11]).replace(/[?#].*$/, '');
+    if (!seen.has(key)) {
+      data.camp2.push(row);
+      seen.add(key);
+    }
   }
 }
 
-data.campaignsUpdated = `${today} ${clock} Asia/Seoul · ${data.camp2.length}개 목록 점검 · 마감 지난 공고 제외 · 각 원문에서 최신 조건 확인`;
+// Application deadline is field 9; field 10 is the separate review deadline.
+const beforeCleanup = data.camp2.length;
+const unique = new Set();
+data.camp2 = data.camp2.filter(row => {
+  if (!Array.isArray(row) || row.length < 12 || !row[0] || !row[11]) return false;
+  const due = String(row[9] || '');
+  if (/^20\d{2}-\d{2}-\d{2}$/.test(due) && due < today) return false;
+  const key = String(row[11]).replace(/[?#].*$/, '');
+  if (unique.has(key)) return false;
+  unique.add(key);
+  return true;
+});
+
+const sourceHosts = new Set(data.sites.map(row => {
+  try { return new URL(row?.[1]).hostname.replace(/^www\./i, '').toLowerCase(); } catch { return ''; }
+}).filter(Boolean));
+if (!sourceHosts.has('enjoeat.com')) {
+  data.sites.push(['엔조잇 체험단 모아보기', ENJOEAT_CLOSING, '마감 임박 체험단 공개 목록 · 매일 15시 신청 마감일 기준으로 동기화']);
+}
+const imported = refreshError ? 0 : fetchedRows.length;
+data.campaignsUpdated = refreshError
+  ? `${today} ${clock} Asia/Seoul · 자동 갱신 실패 · 기존 ${data.camp2.length}개 목록 유지 · ${refreshError}`
+  : `${today} ${clock} Asia/Seoul · 체험단 ${imported}건 갱신 · 신청 마감일 기준 오늘~5일 내 항목`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
-console.log(`Campaign list checked: ${before} before, ${data.camp2.length} active links after deduplication and expiry cleanup; ${data.sites.length} sources listed.`);
+console.log(`Campaign refresh ${refreshError ? 'failed safely' : 'complete'}: ${imported} fetched, ${data.camp2.length} active unique entries (${beforeCleanup - data.camp2.length} removed as expired or duplicate).`);
