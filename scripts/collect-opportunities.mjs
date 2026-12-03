@@ -168,13 +168,46 @@ undefined
   }
   console.log(`Gangsalimi: ${links.length} listings, ${candidates.length} recent details checked, ${count} published today`);
 }
+async function collectSeoulEducation() {
+  const base = 'https://work.sen.go.kr/work/search/recInfo/BD_selectSrchRecInfo.do';
+  let inspected = 0, count = 0;
+  for (let page = 1; page <= 5; page++) {
+    const url = new URL(base);
+    if (page > 1) url.searchParams.set('q_CurrPage', String(page));
+    const html = await get(url.toString());
+    const links = [...html.matchAll(/<a\b[^>]*href=["']([^"']*BD_selectRecDetail\.do\?q_rcrtSn=\d+[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi)];
+    if (!links.length) { if (page === 1) throw new Error('서울교육일자리포털 공개 목록을 읽지 못했습니다'); break; }
+    inspected += links.length;
+    for (const [, href, card] of links) {
+      const title = clean(card.match(/<h4\b[^>]*class=["'][^"']*list_title[^"']*["'][^>]*>([\s\S]*?)<\/h4>/i)?.[1] || '');
+      if (!/(강사|교원|교사|강연)/i.test(title)) continue;
+      const summary = clean(card.match(/<span\b[^>]*class=["'][^"']*s_title[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1] || '');
+      const pub = summary.match(/등록일\s*:\s*(20\d{2}[.\/-]\d{1,2}[.\/-]\d{1,2})/);
+      const published = pub ? dateOnly(pub[1]) : '';
+      if (published !== today) continue;
+      const org = summary.split('|')[0].trim() || '서울교육일자리포털';
+      const deadlineText = card.match(/<p\b[^>]*class=["'][^"']*tag_title[^"']*["'][^>]*>\s*접수기간\s*<\/p>\s*<span\b[^>]*>([\s\S]*?)<\/span>/i)?.[1] || '';
+      const due = lastDate(deadlineText);
+      const detailUrl = new URL(href, 'https://work.sen.go.kr').toString();
+      const item = makeJob({title,url:detailUrl,source:'서울교육일자리포털',published,description:clean(card),due});
+      if (!item) continue;
+      const district = clean(card.match(/<p\b[^>]*class=["'][^"']*tag_title[^"']*["'][^>]*>\s*모집정보\s*<\/p>\s*<span\b[^>]*>([\s\S]*?)<\/span>/i)?.[1] || '');
+      item.o = org; item.ty = '강사 모집'; item.loc = district ? `서울 ${district}` : '서울 · 학교/교육기관'; item.k = 'training'; item.on = false;
+      item.note = due ? `서울교육일자리포털 · 접수 마감 ${due}` : '서울교육일자리포털 원문에서 접수기간 확인';
+      fetched.push(item); count++;
+    }
+    if (links.length < 15) break;
+  }
+  console.log(`서울교육일자리포털: ${inspected}건 확인, 오늘 등록 ${count}건 수집`);
+}
+
 for (const [name, fn] of [['K-Startup',collectKstartup],['CareerDay',collectCareerday],['강사알리미',collectGangsalimi],['기업마당 API',collectBizinfo]]) {
   try { await fn(); } catch (error) { failures.push(`${name}: ${error.message}`); console.error(`WARN ${name}: ${error.message}`); }
 }
-const enabledCollectorCount = process.env.BIZINFO_SERVICE_KEY ? 4 : 3;
+const enabledCollectorCount = process.env.BIZINFO_SERVICE_KEY ? 5 : 4;
 if (failures.length === enabledCollectorCount) throw new Error(`All enabled collectors failed; keeping data.json unchanged. ${failures.join(' | ')}`);
 data.jobs = [...fetched, ...data.jobs].filter((x,i,a)=>a.findIndex(y=>canonical(y.u)===canonical(x.u))===i);
-data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
+data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log(`Added ${fetched.length} new same-day opportunities; total jobs: ${data.jobs.length}`);
