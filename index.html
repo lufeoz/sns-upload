@@ -228,7 +228,7 @@ const work=()=>{const today=new Date().toLocaleDateString('sv'),dd=s=>s?Math.rou
  const dl=x=>{const n=dd(x.due);return x.dueUnknown?'<span class="jb-d">마감 확인</span>':n===9999?'<span class="jb-d">상시</span>':n===0?'<span class="jb-d hot">오늘 마감</span>':`<span class="jb-d ${n<=7?'hot':n<=14?'soon':''}">D-${n}</span>`};
  const card=x=>`<a class="jb${isNew(x)?' new':''}" href="${e(x.u)}" target="_blank" rel="noopener"><div class="jb-top">${isNew(x)?'<span class="jb-new">🆕 오늘 등록</span>':''}${dl(x)}${x.near?'<span class="jb-tag near">강남 근처</span>':''}${x.on?'<span class="jb-tag near">온라인</span>':''}${x.g?`<span class="jb-tag near">${GI[x.g]||''} ${e(x.g)}</span>`:''}<span class="jb-tag">${e(JK[x.k]||'')}</span></div>
   <div class="jb-t">${e(x.t)}</div><div class="jb-o">${e(x.o)}</div>
-  <div class="jb-m">📍 ${e(x.loc)}<br>💼 <b>${e(x.ty)}</b>${x.note?' · '+e(x.note):''}<br>🗓 ${md(x.po)} 등록 · ${x.due?`<b>${md(x.due)} 마감</b>`:'<b>상시</b>'} · ${e(x.src)}</div></a>`;
+  <div class="jb-m">📍 ${e(x.loc)}<br>💼 <b>${e(x.ty)}</b>${x.note?' · '+e(x.note):''}<br>🗓 ${md(x.po)} 등록 · ${x.due?`<b>${md(x.due)} 마감</b>`:x.dueUnknown?'<b>마감일 미확인</b>':'<b>상시</b>'} · ${e(x.src)}</div></a>`;
  const pills=Object.keys(F).map(k=>{const n=all.filter(F[k]).length;return `<button class="cp2 ${k===WF?'on':''}" data-wf="${e(k)}">${e(k)} <small>${n}</small></button>`}).join('');
  const plat=(a,h)=>a&&a.length?`<h3 class="g">${h}</h3><div class="plain">${a.map(s=>`<b>${e(s[0])}</b> · ${lnk(s[1],s[1].replace(/^https?:\/\/(www\.)?/,'').split('/')[0])} — ${e(s[2])}`).join('<br>')}</div>`:'';
  return `<div class="path">${e(D.jobsUpdated||'')} · 노란 카드 = 오늘 발견했거나 오늘 게시된 공고 · 마감 빠른 순 → 최근 등록 순 · 공고 날짜는 원문 기준</div>
