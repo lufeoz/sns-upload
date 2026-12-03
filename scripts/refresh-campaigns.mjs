@@ -36,7 +36,7 @@ function dateValue(month, day) {
   return iso;
 }
 function valueNumber(text) {
-  const m = text.match(/([\\d,]+(?:\\.\\d+)?)\\s*(만원|만 원|원|P)/i);
+  const m = text.match(/([\d,]+(?:\.\d+)?)\s*(만원|만 원|원|P)/i);
   if (!m) return 0;
   const n = Number(m[1].replace(/,/g, ''));
   return Math.round(m[2].startsWith('만') ? n * 10000 : n);
