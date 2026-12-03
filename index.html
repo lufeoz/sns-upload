@@ -330,8 +330,8 @@ const REG=[['gs','강남 · 서초'],['se','서울 동남권','송파 · 강동'
 const camp=()=>{if(!D.camp2)return campOld();
  const K=['n','r','c','o','s','ch','a','m','v','due','rv','u','loc','found'];const raw=D.camp2.map(x=>Object.fromEntries(K.map((k,i)=>[k,x[i]])));
  const today=new Date().toLocaleDateString('sv'),dd=s=>Math.round((new Date(s)-new Date(today))/864e5),md=s=>s.slice(5).replace('-','/');
- // 모집 끝난 건 빼고, 마감이 오늘~3일 남은 것만
- const all=raw.filter(x=>{const n=dd(x.due);return n>=0&&n<=3});
+ // 모집 끝난 건 빼고, 마감이 오늘~5일 남은 것만
+ const all=raw.filter(x=>{const n=dd(x.due);return n>=0&&n<=5});
  const rt=x=>x.m?x.a/x.m:9,won=v=>v>=10000?(v%10000?(v/10000).toFixed(1):v/10000)+'만원':'';
  const list=all.filter(x=>CF==='전체'||x.c===CF);
  const live=all.filter(x=>dd(x.due)>=0),rv=all.map(x=>x.rv).filter(v=>/^\d{4}-/.test(v||'')).sort();
@@ -348,8 +348,8 @@ const camp=()=>{if(!D.camp2)return campOld();
   return l.length?`<section class="rsec"><div class="sech"><h2>${e(lb)}</h2><span class="tot">${sub?e(sub)+' · ':''}${l.length}개</span></div><div class="cgrid">${l.map(card).join('')}</div></section>`:''}).join('');
  const cats=[...new Set((D.sites||[]).map(s=>s[2]))];
  const plain=cats.map(c=>`<p><b>${e(c)}</b><br>${(D.sites||[]).filter(s=>s[2]===c).map(s=>`${e(s[0])} · ${lnk(s[1],s[1].replace(/^https?:\/\/(www\.)?/,''))}`).join('<br>')}</p>`).join('');
- return `<div class="path">${e(D.campaignsUpdated||'')} · 마감 3일 이내만 (모집 끝난 건 숨김) · 마감 빠른 순 → 경쟁률 낮은 순 · 카드를 누르면 신청 페이지로 가요</div>
- ${live.length?'':`<div class="warn" style="list-style:none;padding-left:12px">마감 3일 이내 체험단이 없어요 (전체 ${raw.length}개 중). 새로 모아 달라고 해주세요.</div>`}
+ return `<div class="path">${e(D.campaignsUpdated||'')} · 마감 5일 이내만 (모집 끝난 건 숨김) · 마감 빠른 순 → 경쟁률 낮은 순 · 카드를 누르면 신청 페이지로 가요</div>
+ ${live.length?'':`<div class="warn" style="list-style:none;padding-left:12px">마감 5일 이내 체험단이 없어요 (전체 ${raw.length}개 중). 새로 모아 달라고 해주세요.</div>`}
  <div class="kpi"><div><span>👥 전체</span><b>${all.length}<small>개</small></b></div><div><span>⏰ 오늘 마감</span><b>${all.filter(x=>dd(x.due)===0).length}<small>개</small></b></div><div><span>🙋 신청자 0명</span><b>${all.filter(x=>x.a===0).length}<small>개</small></b></div><div><span>📝 가장 빠른 리뷰 마감</span><b>${rv[0]?md(rv[0]):'-'}</b></div></div>
  <div class="pills">${pills}</div>${sec||'<div class="empty">이 종류는 없어요.</div>'}
  <h3 class="g">체험단 사이트 전체 ${(D.sites||[]).length}곳</h3><div class="plain">${plain}</div>`};
