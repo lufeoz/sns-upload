@@ -151,9 +151,9 @@ async function collectGangsalimi() {
         const locationMatch = detail.match(/"addressRegion":"([^"]+)"\s*,\s*"addressLocality":"([^"]+)"/i);
         const location = locationMatch ? `${locationMatch[1]} ${locationMatch[2]}` : '전국 · 원문 확인';
         // Keep the public Gangsalimi detail page as the reliable source link.
-        const item = makeJob({title,url:detailUrl,source:'강사알리미',published,description:title,due});
         const dueMatch = text.match(/~\s*(20\d{2}[.\-/년 ]+\s*\d{1,2}[.\-/월 ]+\s*\d{1,2})/);
         const due = dueMatch ? dateOnly(dueMatch[1]) : deadline(text);
+        const item = makeJob({title,url:detailUrl,source:'강사알리미',published,description:title,due});
 undefined
         if (!item) return;
         item.o = organization; item.ty = '강사 모집'; item.loc = location; item.k = 'training'; item.on = false;
