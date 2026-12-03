@@ -329,17 +329,17 @@ const CAT={'맛집':['🍲','#fff1e6'],'카페·디저트':['🍰','#fdf0f4'],'�
 const REG=[['gs','강남 · 서초'],['se','서울 동남권','송파 · 강동'],['ne','서울 동북권','동대문 · 성북 · 노원'],['bd','분당 · 판교'],['gg','경기 동남권','성남 · 하남 · 용인 · 수원 · 이천 · 여주'],['rest','그 외 지역','서울·경기 외 지역 공고']];
 const camp=()=>{if(!D.camp2)return campOld();
  const K=['n','r','c','o','s','ch','a','m','v','due','rv','u','loc','found'];const raw=D.camp2.map(x=>Object.fromEntries(K.map((k,i)=>[k,x[i]])));
- const today=new Date().toLocaleDateString('sv'),dd=s=>Math.round((new Date(s)-new Date(today))/864e5),md=s=>s.slice(5).replace('-','/');
+ const today=new Intl.DateTimeFormat('sv',{timeZone:'Asia/Seoul'}).format(new Date()),dd=s=>Math.round((new Date(s)-new Date(today))/864e5),md=s=>s.slice(5).replace('-','/');
  // 모집 끝난 건 빼고, 마감이 오늘~5일 남은 것만
  const all=raw.filter(x=>{const n=dd(x.due);return n>=0&&n<=5});
  const rt=x=>x.m?x.a/x.m:9,won=v=>v>=10000?(v%10000?(v/10000).toFixed(1):v/10000)+'만원':'';
  const list=all.filter(x=>CF==='전체'||x.c===CF);
  const live=all.filter(x=>dd(x.due)>=0),rv=all.map(x=>x.rv).filter(v=>/^\d{4}-/.test(v||'')).sort();
  const card=x=>{const [ic,bg]=CAT[x.c]||CAT['기타'],d=dd(x.due),r=rt(x);
-  const badge=d<0?'<span class="cbadge off">모집 끝</span>':d===0?'<span class="cbadge hot">오늘 마감</span>':`<span class="cbadge">D-${d}</span>`;
+  const badge=d<0?'<span class="cbadge off">모집 끝 · '+md(x.due)+'</span>':d===0?`<span class="cbadge hot">오늘 마감 · ${md(x.due)}</span>`:`<span class="cbadge">${md(x.due)} 마감 · D-${d}</span>`;
   const rvTxt=x.rv?(/^\d{4}-/.test(x.rv)?`리뷰 ${md(x.rv)}까지`:`리뷰 ${e(x.rv)}`):'리뷰 마감은 페이지 확인';
   return `<a class="cc" href="${/^https?:/.test(x.u||'')?e(x.u):'#'}" target="_blank" rel="noopener">
-  <div class="cc-top" style="background:${bg}"><span class="cc-ic">${ic}</span>${badge}${x.found===today?'<span class="cbadge" style="background:#fff2a8;color:#785900">🆕 오늘 발견</span>':''}${x.v>=100000?`<span class="cval">${won(x.v)}</span>`:''}</div>
+  <div class="cc-top" style="background:${bg}"><span class="cc-ic">${ic}</span>${badge}${x.v>=100000?`<span class="cval">${won(x.v)}</span>`:''}</div>
   <div class="cc-b"><div class="cc-cat">${e(x.c)} · ${e(x.loc)}</div><div class="cc-n">${e(x.n)}</div><div class="cc-o">${e(x.o)}</div>
   <div class="cc-m">${e(x.s)} · ${e(x.ch)}</div></div>
   <div class="cc-f"><span class="${r<=.2?'lo':''}"><b>${x.a}</b>/${x.m}명 신청</span><span>${rvTxt}</span></div></a>`};
@@ -348,7 +348,7 @@ const camp=()=>{if(!D.camp2)return campOld();
   return l.length?`<section class="rsec"><div class="sech"><h2>${e(lb)}</h2><span class="tot">${sub?e(sub)+' · ':''}${l.length}개</span></div><div class="cgrid">${l.map(card).join('')}</div></section>`:''}).join('');
  const cats=[...new Set((D.sites||[]).map(s=>s[2]))];
  const plain=cats.map(c=>`<p><b>${e(c)}</b><br>${(D.sites||[]).filter(s=>s[2]===c).map(s=>`${e(s[0])} · ${lnk(s[1],s[1].replace(/^https?:\/\/(www\.)?/,''))}`).join('<br>')}</p>`).join('');
- return `<div class="path">${e(D.campaignsUpdated||'')} · 마감 5일 이내만 (모집 끝난 건 숨김) · 마감 빠른 순 → 경쟁률 낮은 순 · 카드를 누르면 신청 페이지로 가요</div>
+ return `<div class="path">${e(D.campaignsUpdated||'')} · 오늘부터 5일 이내 마감 공고 · 카드에 신청 마감일 표시 · 마감 빠른 순 → 경쟁률 낮은 순 · 카드를 누르면 신청 페이지로 가요</div>
  ${live.length?'':`<div class="warn" style="list-style:none;padding-left:12px">마감 5일 이내 체험단이 없어요 (전체 ${raw.length}개 중). 새로 모아 달라고 해주세요.</div>`}
  <div class="kpi"><div><span>👥 전체</span><b>${all.length}<small>개</small></b></div><div><span>⏰ 오늘 마감</span><b>${all.filter(x=>dd(x.due)===0).length}<small>개</small></b></div><div><span>🙋 신청자 0명</span><b>${all.filter(x=>x.a===0).length}<small>개</small></b></div><div><span>📝 가장 빠른 리뷰 마감</span><b>${rv[0]?md(rv[0]):'-'}</b></div></div>
  <div class="pills">${pills}</div>${sec||'<div class="empty">이 종류는 없어요.</div>'}
