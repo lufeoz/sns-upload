@@ -326,9 +326,9 @@ const campOld=()=>{const a=D.campaigns||[],rt=x=>x.slots?x.applicants/x.slots:9;
  `<h3 class="g">체험단 사이트 전체 ${(D.sites||[]).length}곳</h3><div class="plain">${plain}</div>`};
 let CF='전체';
 const CAT={'맛집':['🍲','#fff1e6'],'카페·디저트':['🍰','#fdf0f4'],'술집·바':['🍸','#efeefe'],'뷰티':['💇','#fdeef7'],'운동':['🏋️','#e9f7ef'],'체험·클래스':['🎨','#eaf4fe'],'상담·운세':['🔮','#f3edfd'],'기타':['🎁','#f1f2f4']};
-const REG=[['gs','강남 · 서초'],['se','서울 동남권','송파 · 강동'],['ne','서울 동북권','동대문 · 성북 · 노원'],['bd','분당 · 판교'],['gg','경기 동남권','성남 · 하남 · 용인 · 수원 · 이천 · 여주'],['rest','그 외 지역']];
+const REG=[['gangnam','서울 강남구'],['songpa','서울 송파구'],['gangdong','서울 강동구'],['jung','서울 중구'],['jongno','서울 종로구'],['gwanak','서울 관악구'],['dongjak','서울 동작구'],['seocho','서울 서초구'],['bundang','분당'],['sujigu','용인 수지구'],['seongnam','성남'],['rest','그 외 지역','경쟁률 2:1 이하']];
 const camp=()=>{if(!D.camp2)return campOld();
- const K=['n','r','c','o','s','ch','a','m','v','due','rv','u','loc','found'];const raw=D.camp2.map(x=>Object.fromEntries(K.map((k,i)=>[k,x[i]])));
+ const K=['n','r','c','o','s','ch','a','m','v','due','rv','u','loc','found','rateKnown'];const raw=D.camp2.map(x=>Object.fromEntries(K.map((k,i)=>[k,x[i]])));
  const today=new Intl.DateTimeFormat('sv',{timeZone:'Asia/Seoul'}).format(new Date()),dd=s=>Math.round((new Date(s)-new Date(today))/864e5),md=s=>s.slice(5).replace('-','/');
  // 모집 끝난 건 빼고, 마감이 오늘~5일 남은 것만
  const all=raw.filter(x=>{const n=dd(x.due);return n>=0&&n<=5});
