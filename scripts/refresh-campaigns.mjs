@@ -25,10 +25,6 @@ const decode = s => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"
   .replace(/&#39;|&#x27;/gi, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
 const plain = s => decode(String(s || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
-const attr = (html, name) => {
-  const m = html.match(new RegExp('\\b' + name + '=["\\']([^"\\']*)["\\']', 'i'));
-  return m ? plain(m[1]) : '';
-};
 function dateValue(month, day) {
   let year = Number(today.slice(0, 4));
   let iso = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
