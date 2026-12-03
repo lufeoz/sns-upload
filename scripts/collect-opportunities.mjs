@@ -129,13 +129,49 @@ async function collectCareerday() {
   if (!links.length) throw new Error('CareerDay listing structure changed or no public listings found');
   console.log(`CareerDay: ${links.length} listings checked, ${count} dated today`);
 }
-for (const [name, fn] of [['K-Startup',collectKstartup],['CareerDay',collectCareerday],['기업마당 API',collectBizinfo]]) {
+async function collectGangsalimi() {
+  const html = await get('https://www.gangsalimi.com/postings');
+  const links = [...html.matchAll(/<a\\b[^>]*href=["'](\\/postings\\/[0-9a-f-]{36})["'][^>]*>([\\s\\S]*?)<\\/a>/gi)];
+  if (!links.length) throw new Error('Gangsalimi listing contains no public posting links');
+  const candidates = links.filter(([, , body]) => /(?:새글\\s*\\d+|\\bNEW\\b)/i.test(clean(body))).slice(0, 40);
+  let count = 0;
+  for (let i = 0; i < candidates.length; i += 4) {
+    await Promise.all(candidates.slice(i, i + 4).map(async ([, pathName, body]) => {
+      const listText = clean(body);
+      const listTitle = listText.replace(/^(?:새글\\s*\\d+|NEW)\\s*/i, '').split(/\\s+·\\s+/)[0].trim();
+      try {
+        const detailUrl = new URL(pathName, 'https://www.gangsalimi.com').toString();
+        const detail = await get(detailUrl);
+        const text = clean(detail);
+        const publishedMatch = text.match(/게시일[^0-9]{0,20}(20\\d{2}[.\\-/년 ]+\\s*\\d{1,2}[.\\-/월 ]+\\s*\\d{1,2})/i);
+        const published = publishedMatch ? dateOnly(publishedMatch[1]) : '';
+        if (published !== today) return;
+        const title = clean(detail.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i)?.[1] || listTitle).replace(/^(?:새글\\s*\\d+|NEW)\\s*/i, '');
+        const original = detail.match(/<a\\b[^>]*href=["']([^"']+)["'][^>]*>[\\s\\S]*?원문 공고 보기/i)?.[1] || '';
+        const link = original ? new URL(decode(original), detailUrl).toString() : detailUrl;
+        const dueMatch = text.match(/~\\s*(20\\d{2}[.\\-/년 ]+\\s*\\d{1,2}[.\\-/월 ]+\\s*\\d{1,2})/);
+        const due = dueMatch ? dateOnly(dueMatch[1]) : deadline(text);
+        const organization = text.match(/기관\\s*([^|]+?)\\s*(?:지역|고용형태)/i)?.[1]?.trim() || '강사알리미';
+        const location = text.match(/지역\\s*([^|]+?)\\s*(?:고용형태|게시일)/i)?.[1]?.trim() || '전국 · 원문 확인';
+        const item = makeJob({title,url:link,source:'강사알리미',published,description:text,due});
+        if (!item) return;
+        item.o = organization; item.ty = '강사 모집'; item.loc = location; item.k = 'training'; item.on = false;
+        item.note = '강사알리미 공고 · 원문에서 자격·접수 확인';
+        fetched.push(item); count++;
+      } catch (error) {
+        console.error(`WARN Gangsalimi detail ${pathName}: ${error.message}`);
+      }
+    }));
+  }
+  console.log(`Gangsalimi: ${links.length} listings, ${candidates.length} new/updated details checked, ${count} published today`);
+}
+for (const [name, fn] of [['K-Startup',collectKstartup],['CareerDay',collectCareerday],['강사알리미',collectGangsalimi],['기업마당 API',collectBizinfo]]) {
   try { await fn(); } catch (error) { failures.push(`${name}: ${error.message}`); console.error(`WARN ${name}: ${error.message}`); }
 }
-const enabledCollectorCount = process.env.BIZINFO_SERVICE_KEY ? 3 : 2;
+const enabledCollectorCount = process.env.BIZINFO_SERVICE_KEY ? 4 : 3;
 if (failures.length === enabledCollectorCount) throw new Error(`All enabled collectors failed; keeping data.json unchanged. ${failures.join(' | ')}`);
 data.jobs = [...fetched, ...data.jobs].filter((x,i,a)=>a.findIndex(y=>canonical(y.u)===canonical(x.u))===i);
-data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
+data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log(`Added ${fetched.length} new same-day opportunities; total jobs: ${data.jobs.length}`);
