@@ -38,12 +38,25 @@ function valueNumber(text) {
   return Math.round(m[2].startsWith('만') ? n * 10000 : n);
 }
 function groupFor(location) {
-  if (/강남|서초/.test(location)) return 'gs';
-  if (/송파|강동/.test(location)) return 'se';
-  if (/동대문|성북|노원/.test(location)) return 'ne';
-  if (/분당|판교/.test(location)) return 'bd';
-  if (/성남|하남|용인|수원|이천|여주/.test(location)) return 'gg';
+  const value = String(location || '').replace(/\s+/g, '');
+  if (/강남/.test(value)) return 'gangnam';
+  if (/송파/.test(value)) return 'songpa';
+  if (/강동/.test(value)) return 'gangdong';
+  if (/중구/.test(value)) return 'jung';
+  if (/종로/.test(value)) return 'jongno';
+  if (/관악/.test(value)) return 'gwanak';
+  if (/동작/.test(value)) return 'dongjak';
+  if (/서초/.test(value)) return 'seocho';
+  if (/분당/.test(value)) return 'bundang';
+  if (/수지구|용인.*수지/.test(value)) return 'sujigu';
+  if (/성남/.test(value)) return 'seongnam';
   return 'rest';
+}
+function lowCompetition(row) {
+  const applicants = Number(row?.[6]);
+  const slots = Number(row?.[7]);
+  const known = row?.[14] !== false && Number.isFinite(applicants) && Number.isFinite(slots) && slots > 0;
+  return known && applicants / slots <= 2;
 }
 function categoryFor(sourceCategory) {
   if (/맛집/.test(sourceCategory)) return '맛집';
@@ -85,7 +98,7 @@ function parseCampaigns(html) {
     rows.push([
       title, groupFor(location), categoryFor(sourceCategory), reward || sourceCategory || '원문에서 조건 확인',
       source, channel, applicants, slots, valueNumber(reward), due, reviewDue,
-      new URL(link[1], 'https://enjoeat.com').toString(), location, null,
+      new URL(link[1], 'https://enjoeat.com').toString(), location, null, Boolean(counts),
     ]);
   }
   return rows;
@@ -124,6 +137,13 @@ if (!refreshError) {
   }
 }
 
+// Keep every campaign in the requested priority districts; elsewhere require a known rate at or below 2 applicants per slot.
+data.camp2 = data.camp2.filter(row => {
+  if (!Array.isArray(row) || row.length < 12) return false;
+  row[1] = groupFor(row[12] || '');
+  return row[1] !== 'rest' || lowCompetition(row);
+});
+
 // Application deadline is field 9; field 10 is the separate review deadline.
 const beforeCleanup = data.camp2.length;
 const unique = new Set();
@@ -146,7 +166,7 @@ if (!sourceHosts.has('enjoeat.com')) {
 const imported = refreshError ? 0 : fetchedRows.length;
 data.campaignsUpdated = refreshError
   ? `${today} ${clock} Asia/Seoul · 자동 갱신 실패 · 기존 ${data.camp2.length}개 목록 유지 · ${refreshError}`
-  : `${today} ${clock} Asia/Seoul · 체험단 ${imported}건 갱신 · 신청 마감일 기준 오늘~5일 내 항목`;
+  : `${today} ${clock} Asia/Seoul · 체험단 ${imported}건 갱신 · 신청 마감일 오늘~5일 · 우선지역 11곳 / 그 외 경쟁률 2:1 이하`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log(`Campaign refresh ${refreshError ? 'failed safely' : 'complete'}: ${imported} fetched, ${data.camp2.length} active unique entries (${beforeCleanup - data.camp2.length} removed as expired or duplicate).`);
