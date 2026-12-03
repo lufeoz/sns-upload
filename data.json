@@ -1475,7 +1475,7 @@
     }
   ],
   "picks": [],
-  "campaignsUpdated": "2026-12-03 22:02 Asia/Seoul · 체험단 24건 갱신 · 신청 마감일 기준 오늘~5일 내 항목",
+  "campaignsUpdated": "2026-12-03 22:20 Asia/Seoul · 체험단 24건 갱신 · 신청 마감일 기준 오늘~5일 내 항목",
   "campaigns": [],
   "camp2": [
     [
@@ -1898,7 +1898,7 @@
       "11,610P",
       "구구다스",
       "쇼핑몰 리뷰",
-      51,
+      60,
       2,
       11610,
       "2026-12-03",
@@ -4334,7 +4334,7 @@
       "중앙·지방 공공기관 및 교육기관 모집 공고"
     ]
   ],
-  "jobsUpdated": "2026-12-03 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 기업마당 API (기업마당 API 키 미설정) · 일부 소스 오류: CareerDay: CareerDay listing structure changed or no public listings found",
+  "jobsUpdated": "2026-12-03 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API (기업마당 API 키 미설정) · 일부 소스 오류: CareerDay: CareerDay listing structure changed or no public listings found",
   "gigSites": [
     [
       "커리어데이",
