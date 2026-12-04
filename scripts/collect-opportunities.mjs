@@ -82,9 +82,9 @@ async function collectSaramin() {
     checked += jobs.length;
     for (const row of jobs) {
       const title = String(row.position?.title || '').trim();
-      const detail = [title, row.position?.job-code?.name, row.position?.job-mid-code?.name, row.keyword].filter(Boolean).join(' ');
+      const detail = [title, row.position?.['job-code']?.name, row.position?.['job-mid-code']?.name, row.keyword].filter(Boolean).join(' ');
       if (!/(강사|강의|교육|연수|멘토|코치|클래스|콘텐츠)/i.test(detail) ||
-          !/(AI|인공지능|디지털|기업교육|업무자동화|생성형|강사|강의)/i.test(detail)) continue;
+          !/(AI|인공지능|디지털|IT|코딩|소프트웨어|데이터|컴퓨터|디자인|업무자동화|생성형)/i.test(detail)) continue;
       const published = dateOnly(row['posting-date'] || (row['posting-timestamp'] ? Number(row['posting-timestamp'])*1000 : ''));
       if (published !== today || String(row.active) === '0') continue;
       const link = String(row.url || '').trim().replace(/^http:\/\//i,'https://');
@@ -113,9 +113,9 @@ async function collectJobKorea() {
     const raw = payload?.jobs?.job ?? payload?.jobs ?? payload?.items ?? payload?.data ?? [];
     rows = Array.isArray(raw) ? raw : raw ? [raw] : [];
   } catch {
-    rows = [...body.matchAll(/<(?:job|Job|RecruitInfo|recruitInfo)\\b[^>]*>([\\s\\S]*?)<\\/(?:job|Job|RecruitInfo|recruitInfo)>/g)].map(m=>m[1]);
+    rows = [...body.matchAll(/<(?:job|Job|RecruitInfo|recruitInfo)\b[^>]*>([\s\S]*?)<\/(?:job|Job|RecruitInfo|recruitInfo)>/g)].map(m=>m[1]);
   }
-  if (!rows.length && /<(?:job-search|jobs)\\b/i.test(body)) throw new Error('JobKorea API returned no parseable job records');
+  if (!rows.length && /<(?:job-search|jobs)\b/i.test(body)) throw new Error('JobKorea API returned no parseable job records');
   let count = 0;
   const value = (row, names) => {
     if (typeof row !== 'string') {
@@ -133,7 +133,7 @@ async function collectJobKorea() {
     const company = value(row,['CompanyNm','CompanyName','companyName','company','o']);
     const text = `${title} ${value(row,['JobType','JobCategory','WorkDetail','description'])}`;
     if (!title || !/(강사|강의|교육|연수|멘토|코치|클래스|콘텐츠)/i.test(text) ||
-        !/(AI|인공지능|디지털|기업교육|업무자동화|생성형|강사|강의)/i.test(text)) continue;
+        !/(AI|인공지능|디지털|IT|코딩|소프트웨어|데이터|컴퓨터|디자인|업무자동화|생성형)/i.test(text)) continue;
     const published = dateOnly(value(row,['posting-date','PostingDate','RegDt','RegDate','GI_RegDate','regDate']));
     if (published !== today) continue;
     const href = value(row,['GI_URL','RecruitURL','url','URL','Link','link']);
