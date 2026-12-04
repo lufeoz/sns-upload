@@ -104,16 +104,18 @@ async function collectSaramin() {
 async function collectJobKorea() {
   const endpoint = process.env.JOBKOREA_API_URL;
   if (!endpoint) { console.log('JobKorea API skipped: JOBKOREA_API_URL is not configured'); return false; }
-  const response = await fetch(endpoint, {headers:{accept:'application/xml, application/json, text/xml','user-agent':'sns-upload-opportunity-bot/1.0'},signal:AbortSignal.timeout(25000)});
+  const response = await fetch(endpoint, {headers:{accept:'application/xml, text/xml','user-agent':'sns-upload-opportunity-bot/1.0'},signal:AbortSignal.timeout(25000)});
   if (!response.ok) throw new Error(`HTTP ${response.status} JobKorea API`);
-  const body = await response.text();
+  const contentType = response.headers.get('content-type') || '';
+  const charset = /euc-kr|ks_c_5601/i.test(contentType) ? 'euc-kr' : 'utf-8';
+  const body = new TextDecoder(charset).decode(await response.arrayBuffer());
   let rows = [];
   try {
     const payload = JSON.parse(body);
     const raw = payload?.jobs?.job ?? payload?.jobs ?? payload?.items ?? payload?.data ?? [];
     rows = Array.isArray(raw) ? raw : raw ? [raw] : [];
   } catch {
-    rows = [...body.matchAll(/<(?:job|Job|RecruitInfo|recruitInfo)\b[^>]*>([\s\S]*?)<\/(?:job|Job|RecruitInfo|recruitInfo)>/g)].map(m=>m[1]);
+    rows = [...body.matchAll(/<(?:Items|items|job|Job|RecruitInfo|recruitInfo)\b[^>]*>([\s\S]*?)<\/(?:Items|items|job|Job|RecruitInfo|recruitInfo)>/g)].map(m=>m[1]).filter(row=>/<(?:GI_Subject|title)\b/i.test(row));
   }
   if (!rows.length && /<(?:job-search|jobs)\b/i.test(body)) throw new Error('JobKorea API returned no parseable job records');
   let count = 0;
@@ -130,15 +132,15 @@ async function collectJobKorea() {
   };
   for (const row of rows) {
     const title = value(row,['GI_Subject','RecruitTitle','recruitTitle','title','Title','subject']);
-    const company = value(row,['CompanyNm','CompanyName','companyName','company','o']);
-    const text = `${title} ${value(row,['JobType','JobCategory','WorkDetail','description'])}`;
+    const company = value(row,['C_Name','CompanyNm','CompanyName','companyName','company','o']);
+    const text = `${title} ${value(row,['GI_Keyword','JobType','JobCategory','WorkDetail','description'])}`;
     if (!title || !/(강사|강의|교육|연수|멘토|코치|클래스|콘텐츠)/i.test(text) ||
         !/(AI|인공지능|디지털|IT|코딩|소프트웨어|데이터|컴퓨터|디자인|업무자동화|생성형)/i.test(text)) continue;
-    const published = dateOnly(value(row,['posting-date','PostingDate','RegDt','RegDate','GI_RegDate','regDate']));
+    const published = dateOnly(value(row,['posting-date','PostingDate','RegDt','RegDate','GI_W_Date','GI_RegDate','regDate']));
     if (published !== today) continue;
-    const href = value(row,['GI_URL','RecruitURL','url','URL','Link','link']);
+    const href = value(row,['JK_URL','GI_URL','RecruitURL','url','URL','Link','link']);
     const url = href.startsWith('http') ? href : '';
-    const item = makeJob({title,url,source:'잡코리아',published,due:dateOnly(value(row,['expiration-date','ExpirationDate','EndDate','GI_EndDate','DueDate']))});
+    const item = makeJob({title,url,source:'잡코리아',published,due:dateOnly(value(row,['expiration-date','ExpirationDate','EndDate','GI_End_Date','GI_EndDate','DueDate']))});
     if (!item) continue;
     item.o = company || '잡코리아 등록 기업';
     item.ty = value(row,['JobTypeName','WorkType','employmentType']) || '채용 공고';
