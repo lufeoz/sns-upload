@@ -8,7 +8,7 @@ on:
       - 'scripts/collect-opportunities.mjs'
       - 'scripts/refresh-campaigns.mjs'
   schedule:
-    - cron: '0 6 * * *' # 15:00 Asia/Seoul — jobs + campaign refresh
+    - cron: '0 23 * * *' # 08:00 Asia/Seoul — jobs + campaign refresh
   workflow_dispatch:
 
 permissions:
