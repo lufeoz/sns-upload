@@ -7314,6 +7314,22 @@
   ],
   "jobs": [
     {
+      "t": "[KDT AI Campus] Vision AI·딥러닝 실무 강사 모집",
+      "o": "㈜케이에이치정보교육원",
+      "src": "잡코리아",
+      "ty": "계약직 · 경력 1년↑",
+      "loc": "서울 강남구 역삼동",
+      "near": true,
+      "on": false,
+      "k": "ai",
+      "po": "2026-12-04",
+      "due": "2027-01-04",
+      "add": "2026-12-04",
+      "u": "https://www.jobkorea.co.kr/Recruit/GI_Read/50483596",
+      "note": "오늘 등록 · Vision AI·딥러닝·Edge AI 실무 강의",
+      "g": ""
+    },
+    {
       "t": "2026학년도 단기 학교운동부지도자 채용 공고",
       "o": "대전매봉중학교",
       "src": "강사알리미",
@@ -8587,7 +8603,7 @@
       "부산 학교 방과후·디지털 교육 강사 공고"
     ]
   ],
-  "jobsUpdated": "2026-12-04 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API (기업마당 API 키 미설정) · 일부 소스 오류: CareerDay: CareerDay listing structure changed or no public listings found",
+  "jobsUpdated": "2026-12-04 15:00 Asia/Seoul · 잡코리아 오늘 등록 AI 강사 공고 포함 · 사람인 공식 API 키 미설정 · 잡코리아 공식 API 승인 URL 미설정 · K-Startup RSS + 강사알리미 + 서울교육일자리포털 · 일부 소스 오류: CareerDay 목록 확인 실패",
   "gigSites": [
     [
       "커리어데이",
