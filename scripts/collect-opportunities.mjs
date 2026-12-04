@@ -59,6 +59,97 @@ async function get(url) {
   if (!r.ok) throw new Error(`HTTP ${r.status} ${url}`);
   return r.text();
 }
+async function collectSaramin() {
+  const key = process.env.SARAMIN_ACCESS_KEY;
+  if (!key) { console.log('Saramin API skipped: SARAMIN_ACCESS_KEY is not configured'); return false; }
+  const terms = ['AI 강사','인공지능 강사','기업교육 강사','생성형AI 교육','디지털 교육 강사','교육 콘텐츠'];
+  let checked = 0, count = 0;
+  for (const keyword of terms) {
+    const url = new URL('https://oapi.saramin.co.kr/job-search');
+    url.searchParams.set('access-key', key);
+    url.searchParams.set('keywords', keyword);
+    url.searchParams.set('published', today);
+    url.searchParams.set('sort', 'pd');
+    url.searchParams.set('start', '0');
+    url.searchParams.set('count', '110');
+    url.searchParams.set('fields', 'posting-date,expiration-date');
+    const response = await fetch(url, {headers:{accept:'application/json','user-agent':'sns-upload-opportunity-bot/1.0'},signal:AbortSignal.timeout(25000)});
+    if (!response.ok) throw new Error(`HTTP ${response.status} Saramin API`);
+    const payload = await response.json();
+    if (payload?.code) throw new Error(`API ${payload.code}: ${payload.message || 'request failed'}`);
+    const raw = payload?.jobs?.job ?? payload?.jobs ?? [];
+    const jobs = Array.isArray(raw) ? raw : raw ? [raw] : [];
+    checked += jobs.length;
+    for (const row of jobs) {
+      const title = String(row.position?.title || '').trim();
+      const detail = [title, row.position?.job-code?.name, row.position?.job-mid-code?.name, row.keyword].filter(Boolean).join(' ');
+      if (!/(강사|강의|교육|연수|멘토|코치|클래스|콘텐츠)/i.test(detail) ||
+          !/(AI|인공지능|디지털|기업교육|업무자동화|생성형|강사|강의)/i.test(detail)) continue;
+      const published = dateOnly(row['posting-date'] || (row['posting-timestamp'] ? Number(row['posting-timestamp'])*1000 : ''));
+      if (published !== today || String(row.active) === '0') continue;
+      const link = String(row.url || '').trim().replace(/^http:\/\//i,'https://');
+      const item = makeJob({title,url:link,source:'사람인',published,due:dateOnly(row['expiration-date'] || (row['expiration-timestamp'] ? Number(row['expiration-timestamp'])*1000 : ''))});
+      if (!item) continue;
+      item.o = String(row.company?.detail?.name || row.company?.name || '사람인 등록 기업').trim();
+      item.ty = String(row.position?.['job-type']?.name || '채용 공고');
+      item.loc = String(row.position?.location?.name || '지역·상세 조건 확인');
+      item.k = category(detail);
+      item.note = '사람인 공식 API · 오늘 등록';
+      fetched.push(item); count++;
+    }
+  }
+  console.log(`Saramin API: ${checked} postings checked across ${terms.length} searches, ${count} relevant posted today`);
+  return true;
+}
+async function collectJobKorea() {
+  const endpoint = process.env.JOBKOREA_API_URL;
+  if (!endpoint) { console.log('JobKorea API skipped: JOBKOREA_API_URL is not configured'); return false; }
+  const response = await fetch(endpoint, {headers:{accept:'application/xml, application/json, text/xml','user-agent':'sns-upload-opportunity-bot/1.0'},signal:AbortSignal.timeout(25000)});
+  if (!response.ok) throw new Error(`HTTP ${response.status} JobKorea API`);
+  const body = await response.text();
+  let rows = [];
+  try {
+    const payload = JSON.parse(body);
+    const raw = payload?.jobs?.job ?? payload?.jobs ?? payload?.items ?? payload?.data ?? [];
+    rows = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  } catch {
+    rows = [...body.matchAll(/<(?:job|Job|RecruitInfo|recruitInfo)\\b[^>]*>([\\s\\S]*?)<\\/(?:job|Job|RecruitInfo|recruitInfo)>/g)].map(m=>m[1]);
+  }
+  if (!rows.length && /<(?:job-search|jobs)\\b/i.test(body)) throw new Error('JobKorea API returned no parseable job records');
+  let count = 0;
+  const value = (row, names) => {
+    if (typeof row !== 'string') {
+      for (const name of names) { const v=row?.[name] ?? row?.[name.toLowerCase()]; if (v != null && typeof v !== 'object') return String(v); }
+      return '';
+    }
+    for (const name of names) {
+      const re = new RegExp(`<(?:[\\w.-]+:)?${name}\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?${name}>`,'i');
+      const hit = row.match(re); if (hit) return clean(hit[1]);
+    }
+    return '';
+  };
+  for (const row of rows) {
+    const title = value(row,['GI_Subject','RecruitTitle','recruitTitle','title','Title','subject']);
+    const company = value(row,['CompanyNm','CompanyName','companyName','company','o']);
+    const text = `${title} ${value(row,['JobType','JobCategory','WorkDetail','description'])}`;
+    if (!title || !/(강사|강의|교육|연수|멘토|코치|클래스|콘텐츠)/i.test(text) ||
+        !/(AI|인공지능|디지털|기업교육|업무자동화|생성형|강사|강의)/i.test(text)) continue;
+    const published = dateOnly(value(row,['posting-date','PostingDate','RegDt','RegDate','GI_RegDate','regDate']));
+    if (published !== today) continue;
+    const href = value(row,['GI_URL','RecruitURL','url','URL','Link','link']);
+    const url = href.startsWith('http') ? href : '';
+    const item = makeJob({title,url,source:'잡코리아',published,due:dateOnly(value(row,['expiration-date','ExpirationDate','EndDate','GI_EndDate','DueDate']))});
+    if (!item) continue;
+    item.o = company || '잡코리아 등록 기업';
+    item.ty = value(row,['JobTypeName','WorkType','employmentType']) || '채용 공고';
+    item.loc = value(row,['Location','location','AreaName']) || '지역·상세 조건 확인';
+    item.k = category(text);
+    item.note = '잡코리아 공식 채용정보 API · 오늘 등록';
+    fetched.push(item); count++;
+  }
+  console.log(`JobKorea API: ${rows.length} records checked, ${count} relevant posted today`);
+  return true;
+}
 async function collectKstartup() {
   const xml = await get('https://www.k-startup.go.kr/web/contents/rss/bizpbanc-ongoing.do');
   const items = [...xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)];
@@ -200,10 +291,19 @@ async function collectSeoulEducation() {
   console.log(`서울교육일자리포털: ${inspected}건 확인, 오늘 등록 ${count}건 수집`);
 }
 
-for (const [name, fn] of [['K-Startup',collectKstartup],['CareerDay',collectCareerday],['강사알리미',collectGangsalimi],['기업마당 API',collectBizinfo],['서울교육일자리포털',collectSeoulEducation]]) {
+let enabledCollectorCount = 0;
+for (const [name, fn, enabled] of [
+  ['K-Startup',collectKstartup,true],['CareerDay',collectCareerday,true],['강사알리미',collectGangsalimi,true],
+  ['기업마당 API',collectBizinfo,Boolean(process.env.BIZINFO_SERVICE_KEY)],
+  ['서울교육일자리포털',collectSeoulEducation,true],
+  ['사람인 API',collectSaramin,Boolean(process.env.SARAMIN_ACCESS_KEY)],
+  ['잡코리아 API',collectJobKorea,Boolean(process.env.JOBKOREA_API_URL)]
+]) {
+  if (enabled) enabledCollectorCount++;
+  else continue;
   try { await fn(); } catch (error) { failures.push(`${name}: ${error.message}`); console.error(`WARN ${name}: ${error.message}`); }
 }
-const enabledCollectorCount = process.env.BIZINFO_SERVICE_KEY ? 5 : 4;
+
 if (failures.length === enabledCollectorCount) throw new Error(`All enabled collectors failed; keeping data.json unchanged. ${failures.join(' | ')}`);
 data.jobs = [...fetched, ...data.jobs].filter((x,i,a)=>a.findIndex(y=>canonical(y.u)===canonical(x.u))===i);
 data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
