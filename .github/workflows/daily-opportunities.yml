@@ -29,6 +29,8 @@ jobs:
       - name: Collect announcements published today
         env:
           BIZINFO_SERVICE_KEY: ${{ secrets.BIZINFO_SERVICE_KEY }}
+          SARAMIN_ACCESS_KEY: ${{ secrets.SARAMIN_ACCESS_KEY }}
+          JOBKOREA_API_URL: ${{ secrets.JOBKOREA_API_URL }}
         run: node scripts/collect-opportunities.mjs
       - name: Refresh 체험단 list for 관리 tab
         run: node scripts/refresh-campaigns.mjs
