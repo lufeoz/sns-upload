@@ -104,19 +104,69 @@ function parseCampaigns(html) {
   return rows;
 }
 
+function parseIngramCampaigns(html) {
+  const cards = html.match(/<article\\b[^>]*class=["'][^"']*card[^"']*["'][\\s\\S]*?<\\/article>/gi) || [];
+  const rows = [];
+  for (const card of cards) {
+    const anchor = card.match(/<a\\b[^>]*href=["'](\\/campaigns\\/[^"']+)["'][^>]*>/i);
+    const titleMatch = card.match(/<h2\\b[^>]*>([\\s\\S]*?)<\\/h2>/i);
+    const title = plain(titleMatch?.[1] || card.match(/aria-label=["']([^"']+)["']/i)?.[1] || '');
+    if (!anchor || !title) continue;
+    const dateCell = card.match(/data-testid=["']campaign-deadline-cell["'][^>]*>([\\s\\S]*?)<\\/span>/i);
+    const dateRange = plain(dateCell?.[1] || '').match(/(20\\d{2})[.\\/-](\\d{1,2})[.\\/-](\\d{1,2})\\s*[–—-]\\s*(20\\d{2})[.\\/-](\\d{1,2})[.\\/-](\\d{1,2})/);
+    if (!dateRange) continue; // Keep only campaigns with a published, verifiable application deadline.
+    const due = `${dateRange[4]}-${String(dateRange[5]).padStart(2,'0')}-${String(dateRange[6]).padStart(2,'0')}`;
+    const offset = (Date.parse(due + 'T00:00:00Z') - todayUTC) / DAY;
+    if (offset < 0 || offset > 5) continue;
+    const cardText = plain(card);
+    const applicants = cardText.match(/([\\d,]+)\\s*명\\s*신청/);
+    const slots = cardText.match(/모집\\s*([\\d,]+)\\s*명/);
+    const locationMatch = card.match(/<div\\b[^>]*class=["'][^"']*meta[^"']*["'][^>]*>[\\s\\S]*?<strong[^>]*>[\\s\\S]*?<\\/strong>\\s*<span[^>]*>([\\s\\S]*?)<\\/span>/i);
+    const location = plain(locationMatch?.[1] || '전국');
+    const industry = plain(card.match(/data-testid=["']campaign-card-industry["'][^>]*>([\\s\\S]*?)<\\/span>/i)?.[1] || '');
+    const channel = plain(card.match(/data-testid=["']campaign-card-channels["'][^>]*>([\\s\\S]*?)<\\/span>/i)?.[1] || '공고 원문');
+    const summary = plain(card.match(/data-testid=["']campaign-card-summary["'][^>]*>([\\s\\S]*?)<\\/p>/i)?.[1] || '');
+    const reward = summary || industry || '원문에서 조건 확인';
+    rows.push([
+      title, groupFor(location), categoryFor(industry), reward, 'INGRAM', channel,
+      applicants ? Number(applicants[1].replace(/,/g,'')) : 0,
+      slots ? Number(slots[1].replace(/,/g,'')) : 0,
+      valueNumber(reward), due, null, new URL(anchor[1], 'https://www.ingram.co.kr').toString(),
+      location, null, Boolean(applicants && slots),
+    ]);
+  }
+  return rows;
+}
+
 const PRIORITY_REGIONS = [
   ['강남구', '11680'], ['송파구', '11710'], ['강동구', '11740'],
   ['중구', '11140'], ['종로구', '11110'], ['관악구', '11620'],
   ['동작구', '11590'], ['서초구', '11650'], ['분당', '41135'],
   ['용인 수지구', '41465'], ['성남', '41130'],
 ];
-// Area-filtered closing listings broaden coverage beyond Enjoeat's first global page.
-// The national underfilled listing is included for other regions; the 2:1 rule below is verified locally.
+// Enjoeat aggregates many independent providers. Explicit provider pages prevent the
+// daily snapshot from being dominated by whichever source happens to rank first globally.
+const ENJOEAT_PROVIDER_URLS = [
+  'https://enjoeat.com/campaign/site/reviewnote',
+  'https://enjoeat.com/campaign/site/gangnam_matzip',
+  'https://enjoeat.com/campaign/site/clipview',
+  'https://enjoeat.com/campaign/site/dinnerqueen',
+  'https://enjoeat.com/campaign/site/mrblog',
+  'https://enjoeat.com/campaign/site/stylec',
+  'https://enjoeat.com/campaign/site/cloudreview',
+  'https://enjoeat.com/campaign/site/pavlovu',
+  'https://enjoeat.com/campaign/site/from_blog',
+  'https://enjoeat.com/campaign/site/odiya',
+  'https://enjoeat.com/campaign/site/chvu',
+];
 const CAMPAIGN_URLS = [
   ...PRIORITY_REGIONS.map(([, code]) => `https://enjoeat.com/campaign?preset=closing&region=${code}`),
   'https://enjoeat.com/campaign?preset=under',
+  ...ENJOEAT_PROVIDER_URLS,
+  'https://www.ingram.co.kr/c/instagram',
 ];
 const headers = { 'user-agent': 'sns-upload-opportunity-refresh/1.0 (+https://sns-upload.pages.dev)' };
+const resultParser = (url, html) => url.startsWith('https://www.ingram.co.kr/') ? parseIngramCampaigns(html) : parseCampaigns(html);
 let fetchedRows = [];
 let refreshError = '';
 const failures = [];
@@ -125,14 +175,15 @@ for (let i = 0; i < CAMPAIGN_URLS.length; i += 3) {
     try {
       const response = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const rows = parseCampaigns(await response.text());
+      const html = await response.text();
+      const rows = resultParser(url, html);
       return { url, rows };
     } catch (error) {
       return { url, error: String(error?.message || error).slice(0, 100) };
     }
   }));
   for (const result of batch) {
-    if (result.error) failures.push(`${new URL(result.url).searchParams.get('region') || '전국'}: ${result.error}`);
+    if (result.error) failures.push(`${new URL(result.url).hostname}${new URL(result.url).pathname}: ${result.error}`);
     else fetchedRows.push(...result.rows);
   }
 }
@@ -185,12 +236,17 @@ const sourceHosts = new Set(data.sites.map(row => {
   try { return new URL(row?.[1]).hostname.replace(/^www\./i, '').toLowerCase(); } catch { return ''; }
 }).filter(Boolean));
 if (!sourceHosts.has('enjoeat.com')) {
-  data.sites.push(['엔조잇 체험단 모아보기', ENJOEAT_CLOSING, '마감 임박 체험단 공개 목록 · 매일 15시 신청 마감일 기준으로 동기화']);
+  data.sites.push(['엔조잇 체험단 모아보기', ENJOEAT_CLOSING, '57개 플랫폼 공개 목록 · 마감 임박 체험단 갱신']);
+}
+if (!sourceHosts.has('ingram.co.kr')) {
+  data.sites.push(['INGRAM 인스타 체험단', 'https://www.ingram.co.kr/c/instagram', '블로그·인스타그램·유튜브 공개 모집 목록 · 게시된 신청 마감일 확인']);
+}
+//
 }
 const imported = refreshError ? 0 : fetchedRows.length;
 data.campaignsUpdated = refreshError
   ? `${today} ${clock} Asia/Seoul · 자동 갱신 실패 · 기존 ${data.camp2.length}개 목록 유지 · ${refreshError}`
-  : `${today} ${clock} Asia/Seoul · 체험단 ${imported}건 갱신 · 신청 마감일 오늘~5일 · 우선지역 11곳 / 그 외 경쟁률 2:1 이하${failures.length ? ` · 일부 수집 실패 ${failures.length}곳` : ''}`;
+  : `${today} ${clock} Asia/Seoul · 체험단 ${imported}건 갱신 · 신청 마감일 오늘~5일 · 우선지역 11곳 / 그 외 경쟁률 2:1 이하 · 플랫폼별 목록 + INGRAM${failures.length ? ` · 일부 수집 실패 ${failures.length}곳` : ''}`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log(`Campaign refresh ${refreshError ? 'failed safely' : 'complete'}: ${imported} fetched, ${data.camp2.length} active unique entries (${beforeCleanup - data.camp2.length} removed as expired or duplicate).`);
