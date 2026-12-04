@@ -105,27 +105,27 @@ function parseCampaigns(html) {
 }
 
 function parseIngramCampaigns(html) {
-  const cards = html.match(/<article\\b[^>]*class=["'][^"']*card[^"']*["'][\\s\\S]*?<\\/article>/gi) || [];
+  const cards = html.match(/<article\b[^>]*class=["'][^"']*card[^"']*["'][\s\S]*?<\/article>/gi) || [];
   const rows = [];
   for (const card of cards) {
-    const anchor = card.match(/<a\\b[^>]*href=["'](\\/campaigns\\/[^"']+)["'][^>]*>/i);
-    const titleMatch = card.match(/<h2\\b[^>]*>([\\s\\S]*?)<\\/h2>/i);
+    const anchor = card.match(/<a\b[^>]*href=["'](\/campaigns\/[^"']+)["'][^>]*>/i);
+    const titleMatch = card.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
     const title = plain(titleMatch?.[1] || card.match(/aria-label=["']([^"']+)["']/i)?.[1] || '');
     if (!anchor || !title) continue;
-    const dateCell = card.match(/data-testid=["']campaign-deadline-cell["'][^>]*>([\\s\\S]*?)<\\/span>/i);
-    const dateRange = plain(dateCell?.[1] || '').match(/(20\\d{2})[.\\/-](\\d{1,2})[.\\/-](\\d{1,2})\\s*[–—-]\\s*(20\\d{2})[.\\/-](\\d{1,2})[.\\/-](\\d{1,2})/);
+    const dateCell = card.match(/data-testid=["']campaign-deadline-cell["'][^>]*>([\s\S]*?)<\/span>/i);
+    const dateRange = plain(dateCell?.[1] || '').match(/(20\d{2})[.\/-](\d{1,2})[.\/-](\d{1,2})\s*[–—-]\s*(20\d{2})[.\/-](\d{1,2})[.\/-](\d{1,2})/);
     if (!dateRange) continue; // Keep only campaigns with a published, verifiable application deadline.
     const due = `${dateRange[4]}-${String(dateRange[5]).padStart(2,'0')}-${String(dateRange[6]).padStart(2,'0')}`;
     const offset = (Date.parse(due + 'T00:00:00Z') - todayUTC) / DAY;
     if (offset < 0 || offset > 5) continue;
     const cardText = plain(card);
-    const applicants = cardText.match(/([\\d,]+)\\s*명\\s*신청/);
-    const slots = cardText.match(/모집\\s*([\\d,]+)\\s*명/);
-    const locationMatch = card.match(/<div\\b[^>]*class=["'][^"']*meta[^"']*["'][^>]*>[\\s\\S]*?<strong[^>]*>[\\s\\S]*?<\\/strong>\\s*<span[^>]*>([\\s\\S]*?)<\\/span>/i);
+    const applicants = cardText.match(/([\d,]+)\s*명\s*신청/);
+    const slots = cardText.match(/모집\s*([\d,]+)\s*명/);
+    const locationMatch = card.match(/<div\b[^>]*class=["'][^"']*meta[^"']*["'][^>]*>[\s\S]*?<strong[^>]*>[\s\S]*?<\/strong>\s*<span[^>]*>([\s\S]*?)<\/span>/i);
     const location = plain(locationMatch?.[1] || '전국');
-    const industry = plain(card.match(/data-testid=["']campaign-card-industry["'][^>]*>([\\s\\S]*?)<\\/span>/i)?.[1] || '');
-    const channel = plain(card.match(/data-testid=["']campaign-card-channels["'][^>]*>([\\s\\S]*?)<\\/span>/i)?.[1] || '공고 원문');
-    const summary = plain(card.match(/data-testid=["']campaign-card-summary["'][^>]*>([\\s\\S]*?)<\\/p>/i)?.[1] || '');
+    const industry = plain(card.match(/data-testid=["']campaign-card-industry["'][^>]*>([\s\S]*?)<\/span>/i)?.[1] || '');
+    const channel = plain(card.match(/data-testid=["']campaign-card-channels["'][^>]*>([\s\S]*?)<\/span>/i)?.[1] || '공고 원문');
+    const summary = plain(card.match(/data-testid=["']campaign-card-summary["'][^>]*>([\s\S]*?)<\/p>/i)?.[1] || '');
     const reward = summary || industry || '원문에서 조건 확인';
     rows.push([
       title, groupFor(location), categoryFor(industry), reward, 'INGRAM', channel,
@@ -240,8 +240,6 @@ if (!sourceHosts.has('enjoeat.com')) {
 }
 if (!sourceHosts.has('ingram.co.kr')) {
   data.sites.push(['INGRAM 인스타 체험단', 'https://www.ingram.co.kr/c/instagram', '블로그·인스타그램·유튜브 공개 모집 목록 · 게시된 신청 마감일 확인']);
-}
-//
 }
 const imported = refreshError ? 0 : fetchedRows.length;
 data.campaignsUpdated = refreshError
