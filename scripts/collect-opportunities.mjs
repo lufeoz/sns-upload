@@ -207,6 +207,45 @@ async function collectBizinfo() {
   }
   console.log(`Bizinfo API: ${items.length} items checked, ${count} registered today`);
 }
+async function collectZighang() {
+  const html = await get('https://zighang.com/recruitment');
+  const paths = [...new Set([...html.matchAll(/(?:https?:\\/\\/(?:www\\.)?zighang\\.com)?(\\/recruitment\\/[0-9a-f-]{36})/gi)].map(m=>m[1]))];
+  if (!paths.length) throw new Error('직행 공개 목록에서 공고 링크를 찾지 못했습니다');
+  let inspected = 0, count = 0;
+  for (let i = 0; i < paths.slice(0, 30).length; i += 5) {
+    await Promise.all(paths.slice(0, 30).slice(i, i + 5).map(async pathName => {
+      try {
+        const url = new URL(pathName, 'https://zighang.com').toString();
+        const detail = await get(url);
+        inspected++;
+        const text = clean(detail);
+        const title = clean(detail.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i)?.[1] || '');
+        const publishedMatch = text.match(/(20\\d{2}[.\\-/년 ]+\\s*\\d{1,2}[.\\-/월 ]+\\s*\\d{1,2}\\.?\\s*게시)/i) ||
+          detail.match(/"datePublished"\\s*:\\s*"([^"]+)"/i);
+        const published = publishedMatch ? dateOnly(publishedMatch[1]) : '';
+        if (published !== today || !title) return;
+        const due = deadline(text) || lastDate(text.match(/마감기한[\\s\\S]{0,80}/i)?.[0] || '');
+        if (due && due < today) return;
+        const region = text.match(/지역\\s*([가-힣·\\s]{1,18}?)\\s*(?:마감일|출처|담당업무|지원자격)/i)?.[1]?.trim() || '';
+        const online = /재택|원격|온라인 근무|전국 온라인/i.test(text);
+        const loc = online ? '재택·온라인' : region || (/(서울|경기|인천|부산|대구|대전|광주|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)/.exec(text)?.[0] || '지역·상세 조건 확인');
+        const item = makeJob({title,url,source:'직행',published,description:text,due});
+        if (!item) return;
+        const employer = text.match(/([^|]{2,40})\\|\\s*20\\d{2}[.\\-/년]/)?.[1]?.trim();
+        item.o = employer || '직행 등록 기업';
+        item.ty = /프리랜서/.test(text) ? '프리랜서' : /계약직/.test(text) ? '계약직' : /인턴/.test(text) ? '인턴' : '채용 공고';
+        item.loc = loc;
+        item.on = online;
+        item.near = /서울|경기/.test(loc);
+        item.note = '직행 원문 · 게시일·마감일 확인';
+        fetched.push(item); count++;
+      } catch (error) {
+        console.error(`WARN 직행 detail ${pathName}: ${error.message}`);
+      }
+    }));
+  }
+  console.log(`직행: ${paths.length}개 링크 확인, 상세 ${inspected}건 열람, 오늘 등록 ${count}건`);
+}
 async function collectCareerday() {
   const html = await get('https://www.careerday.jobs/');
   const links = [...html.matchAll(/<a\b[^>]*href=["'](https?:\/\/www\.careerday\.jobs)?(\/recruitments\/[^"'?#]+)[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi)];
@@ -295,7 +334,7 @@ async function collectSeoulEducation() {
 
 let enabledCollectorCount = 0;
 for (const [name, fn, enabled] of [
-  ['K-Startup',collectKstartup,true],['CareerDay',collectCareerday,true],['강사알리미',collectGangsalimi,true],
+  ['K-Startup',collectKstartup,true],['직행',collectZighang,true],['CareerDay',collectCareerday,true],['강사알리미',collectGangsalimi,true],
   ['기업마당 API',collectBizinfo,Boolean(process.env.BIZINFO_SERVICE_KEY)],
   ['서울교육일자리포털',collectSeoulEducation,true],
   ['사람인 API',collectSaramin,Boolean(process.env.SARAMIN_ACCESS_KEY)],
@@ -309,7 +348,7 @@ for (const [name, fn, enabled] of [
 if (failures.length === enabledCollectorCount) throw new Error(`All enabled collectors failed; keeping data.json unchanged. ${failures.join(' | ')}`);
 data.jobs = [...fetched, ...data.jobs].filter((x,i,a)=>a.findIndex(y=>canonical(y.u)===canonical(x.u))===i);
 const boardStatus = `사람인 API ${process.env.SARAMIN_ACCESS_KEY ? '연결됨' : '키 미설정'} · 잡코리아 API ${process.env.JOBKOREA_API_URL ? '연결됨' : '승인 URL 미설정'}`;
-data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'} · ${boardStatus}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
+data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'} · ${boardStatus}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log(`Added ${fetched.length} new same-day opportunities; total jobs: ${data.jobs.length}`);
