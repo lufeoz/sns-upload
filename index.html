@@ -224,7 +224,7 @@ const work=()=>{const today=new Date().toLocaleDateString('sv'),dd=s=>s?Math.rou
  const locTier=x=>{const z=String(x.loc||'');if(x.on||/재택|원격|온라인/.test(z))return 0;if(/서울/.test(z))return 1;if(/경기|경기도/.test(z))return 3;return 2};
  const F={'전체':x=>1,'🆕 오늘 등록':isNew,'기업·기관 우선':x=>!isSchool(x),'강남 근처':x=>x.near,'온라인':x=>x.on,'AI 활용 교육':x=>x.k==='ai','업무자동화':x=>x.k==='auto','디자인·영상':x=>x.k==='design','지원사업·공모':x=>x.k==='grant','교육·연수·레지던시':x=>x.k==='training'};
  if(!F[WF])WF='전체';
- const srt=(a,b)=>(Number(isSchool(a))-Number(isSchool(b)))||(locTier(a)-locTier(b))||(isNew(b)-isNew(a))||(dd(a.due)-dd(b.due))||String(b.po).localeCompare(String(a.po));
+ const srt=(a,b)=>(Number(isSchool(a))-Number(isSchool(b)))||(locTier(a)-locTier(b))||String(b.po||'').localeCompare(String(a.po||''))||(isNew(b)-isNew(a));
  const list=all.filter(x=>!isSchool(x)).filter(F[WF]).sort(srt),inst=all.filter(isSchool).filter(F[WF]).sort(srt);
  const GI={'청소년·학교':'🏫','시니어·주민':'👵','지역·여성':'🏢','청년':'🧑'};
  const dl=x=>{const n=dd(x.due);return x.dueUnknown?'<span class="jb-d">마감 확인</span>':n===9999?'<span class="jb-d">상시</span>':n===0?'<span class="jb-d hot">오늘 마감</span>':`<span class="jb-d ${n<=7?'hot':n<=14?'soon':''}">D-${n}</span>`};
