@@ -348,7 +348,8 @@ for (const [name, fn, enabled] of [
 if (failures.length === enabledCollectorCount) throw new Error(`All enabled collectors failed; keeping data.json unchanged. ${failures.join(' | ')}`);
 data.jobs = [...fetched, ...data.jobs].filter((x,i,a)=>a.findIndex(y=>canonical(y.u)===canonical(x.u))===i);
 const boardStatus = `사람인 API ${process.env.SARAMIN_ACCESS_KEY ? '연결됨' : '키 미설정'} · 잡코리아 API ${process.env.JOBKOREA_API_URL ? '연결됨' : '승인 URL 미설정'}`;
-data.jobsUpdated = `${today} 15:00 Asia/Seoul · K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'} · ${boardStatus}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
+const updatedTime = new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+data.jobsUpdated = `${today} ${updatedTime} Asia/Seoul · K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'} · ${boardStatus}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log(`Added ${fetched.length} new same-day opportunities; total jobs: ${data.jobs.length}`);
