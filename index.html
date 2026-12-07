@@ -234,7 +234,7 @@ const work=()=>{const today=new Date().toLocaleDateString('sv'),dd=s=>s?Math.rou
  const pills=Object.keys(F).map(k=>{const n=all.filter(F[k]).length;return `<button class="cp2 ${k===WF?'on':''}" data-wf="${e(k)}">${e(k)} <small>${n}</small></button>`}).join('');
  const plat=(a,h)=>a&&a.length?`<h3 class="g">${h}</h3><div class="plain">${a.map(s=>`<b>${e(s[0])}</b> · ${lnk(s[1],s[1].replace(/^https?:\/\/(www\.)?/,'').split('/')[0])} — ${e(s[2])}`).join('<br>')}</div>`:'';
  return `<div class="path">${e(D.jobsUpdated||'')} · 노란 카드는 최근 7일 게시된 공고예요 · 재택·온라인 → 서울 → 기타 지역 → 경기 순, 기업·기관을 먼저 표시하고 게시일 최신순으로 정렬해요 · 공고 날짜는 원문 기준</div>
- <div class="kpi"><div><span>📋 지원 가능</span><b>${all.length}<small>개</small></b></div><div><span>🆕 오늘 등록</span><b>${all.filter(isNew).length}<small>개</small></b></div><div><span>⏰ 마감일 확인</span><b>${all.filter(x=>x.due&&dd(x.due)<=9999).length}<small>개</small></b></div><div><span>📍 강남 근처</span><b>${all.filter(x=>x.near).length}<small>개</small></b></div></div>
+ <div class="kpi"><div><span>📋 지원 가능</span><b>${all.length}<small>개</small></b></div><div><span>최근 7일 게시</span><b>${all.filter(isNew).length}<small>개</small></b></div><div><span>⏰ 마감일 확인</span><b>${all.filter(x=>x.due&&dd(x.due)<=9999).length}<small>개</small></b></div><div><span>📍 강남 근처</span><b>${all.filter(x=>x.near).length}<small>개</small></b></div></div>
  <div class="pills">${pills}</div>
  <section class="rsec"><div class="sech"><h2>기업·기관 공고</h2><span class="tot">${list.length}개</span></div>${list.length?`<div class="cgrid">${list.map(card).join('')}</div>`:'<div class="empty">이 조건의 공고가 없어요.</div>'}</section>
  <section class="rsec"><div class="sech"><h2>학교·교육청 공고</h2><span class="tot">${inst.length}개 · 연말에 2027년 강사 공채가 몰려요</span></div>${inst.length?`<div class="cgrid">${inst.map(card).join('')}</div>`:'<div class="empty">이 조건의 공고가 없어요.</div>'}</section>
@@ -252,7 +252,7 @@ const subsView=cid=>{const today=new Date().toLocaleDateString('sv'),md=s=>s?s.s
  const kc=k=>/무순위/.test(k)?'mu':/불법/.test(k)?'re':'im';
  const card=x=>{const st=!x.re?'<span class="dd w">공고 확인</span>':x.re>=today?(x.rs0&&x.rs0>today?`<span class="dd">D-${dd(x.rs0)}</span>`:`<span class="dd">${x.re===today?'오늘 마감':'마감 D-'+dd(x.re)}</span>`):`<span class="dd w">발표 ${md(x.ann)}</span>`;
   return `<div class="sc ${x.star?'star':''}"><div class="sc-h"><span class="kb ${x.deal==='매매'?'buy':'rent'}">${e(x.deal==='매매'?'매매 · 분양':'임대')}</span><span class="rg">${e(x.reg)} · ${e(x.src)}</span>${st}</div>
-  <div class="sc-n">${x.star?'<span class="st8">⭐</span>':''}${x.found===today?'<span class="dd" style="background:#fff2a8;color:#785900">🆕 오늘 등록</span>':''}${e(x.n)}</div><div class="sc-a">${e(x.kind)} · 📍 ${e(x.addr)}</div>
+  <div class="sc-n">${x.star?'<span class="st8">⭐</span>':''}${x.found===today?'<span class="dd" style="background:#fff2a8;color:#785900">최근 등록</span>':''}${e(x.n)}</div><div class="sc-a">${e(x.kind)} · 📍 ${e(x.addr)}</div>
   ${x.u||x.price?`<div class="sc-i">${x.u?`<b>${x.u}세대</b> · `:''}${e(x.types)}</div>${x.price?`<div class="sc-i">💰 ${e(x.price)}</div>`:''}`:''}
   ${x.note?`<div class="sc-note ${x.star?'hi':''}">${e(x.note)}</div>`:''}
   <div class="sc-t">${x.rs0?`<span>접수<b>${md(x.rs0)}${x.re!==x.rs0?'~'+md(x.re):''}</b></span>`:x.re?`<span>마감<b>${md(x.re)}</b></span>`:'<span>접수<b>공고문</b></span>'}<span>발표<b>${x.ann?md(x.ann):'-'}</b></span><span>계약<b>${x.con?md(x.con):'-'}</b></span></div>
