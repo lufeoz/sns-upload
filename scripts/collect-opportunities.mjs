@@ -209,7 +209,7 @@ async function collectBizinfo() {
 }
 async function collectZighang() {
   const html = await get('https://zighang.com/recruitment');
-  const paths = [...new Set([...html.matchAll(/(?:https?:\\/\\/(?:www\\.)?zighang\\.com)?(\\/recruitment\\/[0-9a-f-]{36})/gi)].map(m=>m[1]))];
+  const paths = [...new Set([...html.matchAll(/(?:https?:\/\/(?:www\.)?zighang\.com)?(\/recruitment\/[0-9a-f-]{36})/gi)].map(m=>m[1]))];
   if (!paths.length) throw new Error('직행 공개 목록에서 공고 링크를 찾지 못했습니다');
   let inspected = 0, count = 0;
   for (let i = 0; i < paths.slice(0, 30).length; i += 5) {
@@ -219,19 +219,19 @@ async function collectZighang() {
         const detail = await get(url);
         inspected++;
         const text = clean(detail);
-        const title = clean(detail.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i)?.[1] || '');
-        const publishedMatch = text.match(/(20\\d{2}[.\\-/년 ]+\\s*\\d{1,2}[.\\-/월 ]+\\s*\\d{1,2}\\.?\\s*게시)/i) ||
-          detail.match(/"datePublished"\\s*:\\s*"([^"]+)"/i);
+        const title = clean(detail.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '');
+        const publishedMatch = text.match(/(20\d{2}[.\-/년 ]+\s*\d{1,2}[.\-/월 ]+\s*\d{1,2}\.?\s*게시)/i) ||
+          detail.match(/"datePublished"\s*:\s*"([^"]+)"/i);
         const published = publishedMatch ? dateOnly(publishedMatch[1]) : '';
         if (published !== today || !title) return;
-        const due = deadline(text) || lastDate(text.match(/마감기한[\\s\\S]{0,80}/i)?.[0] || '');
+        const due = deadline(text) || lastDate(text.match(/마감기한[\s\S]{0,80}/i)?.[0] || '');
         if (due && due < today) return;
-        const region = text.match(/지역\\s*([가-힣·\\s]{1,18}?)\\s*(?:마감일|출처|담당업무|지원자격)/i)?.[1]?.trim() || '';
+        const region = text.match(/지역\s*([가-힣·\s]{1,18}?)\s*(?:마감일|출처|담당업무|지원자격)/i)?.[1]?.trim() || '';
         const online = /재택|원격|온라인 근무|전국 온라인/i.test(text);
         const loc = online ? '재택·온라인' : region || (/(서울|경기|인천|부산|대구|대전|광주|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)/.exec(text)?.[0] || '지역·상세 조건 확인');
         const item = makeJob({title,url,source:'직행',published,description:text,due});
         if (!item) return;
-        const employer = text.match(/([^|]{2,40})\\|\\s*20\\d{2}[.\\-/년]/)?.[1]?.trim();
+        const employer = text.match(/([^|]{2,40})\|\s*20\d{2}[.\-/년]/)?.[1]?.trim();
         item.o = employer || '직행 등록 기업';
         item.ty = /프리랜서/.test(text) ? '프리랜서' : /계약직/.test(text) ? '계약직' : /인턴/.test(text) ? '인턴' : '채용 공고';
         item.loc = loc;
