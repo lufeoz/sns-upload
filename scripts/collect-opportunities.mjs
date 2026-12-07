@@ -41,9 +41,14 @@ function deadline(text) {
   let m; while ((m=re.exec(text))) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
   return '';
 }
+function recentlyPosted(value) {
+  const po = dateOnly(value);
+  const firstDay = dateOnly(Date.now() - 6 * 86400000);
+  return Boolean(po && po >= firstDay && po <= today);
+}
 function makeJob({title,url,source,published,description='',due=''}) {
   const po = dateOnly(published);
-  if (!title || !url || !po || po !== today) return null;
+  if (!title || !url || !recentlyPosted(po)) return null;
   const key = canonical(url);
   const titleKey = String(title).normalize('NFKC').replace(/\s+/g,' ').trim().toLocaleLowerCase('ko-KR');
   if (seen.has(key) || seenTitles.has(titleKey)) return null;
@@ -86,7 +91,7 @@ async function collectSaramin() {
       if (!/(강사|강의|교육|연수|멘토|코치|클래스|콘텐츠)/i.test(detail) ||
           !/(AI|인공지능|디지털|IT|코딩|소프트웨어|데이터|컴퓨터|디자인|업무자동화|생성형)/i.test(detail)) continue;
       const published = dateOnly(row['posting-date'] || (row['posting-timestamp'] ? Number(row['posting-timestamp'])*1000 : ''));
-      if (published !== today || String(row.active) === '0') continue;
+      if (!recentlyPosted(published) || String(row.active) === '0') continue;
       const link = String(row.url || '').trim().replace(/^http:\/\//i,'https://');
       const item = makeJob({title,url:link,source:'사람인',published,due:dateOnly(row['expiration-date'] || (row['expiration-timestamp'] ? Number(row['expiration-timestamp'])*1000 : ''))});
       if (!item) continue;
@@ -98,7 +103,7 @@ async function collectSaramin() {
       fetched.push(item); count++;
     }
   }
-  console.log(`Saramin API: ${checked} postings checked across ${terms.length} searches, ${count} relevant posted today`);
+  console.log(`Saramin API: ${checked} postings checked across ${terms.length} searches, ${count} relevant posted in the last 7 days`);
   return true;
 }
 async function collectJobKorea() {
@@ -137,7 +142,7 @@ async function collectJobKorea() {
     if (!title || !/(강사|강의|교육|연수|멘토|코치|클래스|콘텐츠)/i.test(text) ||
         !/(AI|인공지능|디지털|IT|코딩|소프트웨어|데이터|컴퓨터|디자인|업무자동화|생성형)/i.test(text)) continue;
     const published = dateOnly(value(row,['posting-date','PostingDate','RegDt','RegDate','GI_W_Date','GI_RegDate','regDate']));
-    if (published !== today) continue;
+    if (!recentlyPosted(published)) continue;
     const href = value(row,['JK_URL','GI_URL','RecruitURL','url','URL','Link','link']);
     const url = href.startsWith('http') ? href : '';
     const item = makeJob({title,url,source:'잡코리아',published,due:dateOnly(value(row,['expiration-date','ExpirationDate','EndDate','GI_End_Date','GI_EndDate','DueDate']))});
@@ -149,7 +154,7 @@ async function collectJobKorea() {
     item.note = '잡코리아 공식 채용정보 API · 오늘 등록';
     fetched.push(item); count++;
   }
-  console.log(`JobKorea API: ${rows.length} records checked, ${count} relevant posted today`);
+  console.log(`JobKorea API: ${rows.length} records checked, ${count} relevant posted in the last 7 days`);
   return true;
 }
 async function collectKstartup() {
@@ -168,7 +173,7 @@ async function collectKstartup() {
     if (item) { fetched.push(item); count++; }
   }
   if (!items.length) throw new Error('K-Startup RSS contains no items');
-  console.log(`K-Startup RSS: ${items.length} items checked, ${count} published today`);
+  console.log(`K-Startup RSS: ${items.length} items checked, ${count} published in the last 7 days`);
 }
 async function collectBizinfo() {
   const key = process.env.BIZINFO_SERVICE_KEY;
@@ -205,7 +210,7 @@ async function collectBizinfo() {
     item.ty = '지원사업'; item.k = 'grant'; item.note = '오늘 등록 · 기업마당 원문 확인';
     fetched.push(item); count++;
   }
-  console.log(`Bizinfo API: ${items.length} items checked, ${count} registered today`);
+  console.log(`Bizinfo API: ${items.length} items checked, ${count} registered in the last 7 days`);
 }
 async function collectZighang() {
   const html = await get('https://zighang.com/recruitment');
@@ -223,7 +228,7 @@ async function collectZighang() {
         const publishedMatch = text.match(/(20\d{2}[.\-/년 ]+\s*\d{1,2}[.\-/월 ]+\s*\d{1,2}\.?\s*게시)/i) ||
           detail.match(/"datePublished"\s*:\s*"([^"]+)"/i);
         const published = publishedMatch ? dateOnly(publishedMatch[1]) : '';
-        if (published !== today || !title) return;
+        if (!recentlyPosted(published) || !title) return;
         const due = deadline(text) || lastDate(text.match(/마감기한[\s\S]{0,80}/i)?.[0] || '');
         if (due && due < today) return;
         const region = text.match(/지역\s*([가-힣·\s]{1,18}?)\s*(?:마감일|출처|담당업무|지원자격)/i)?.[1]?.trim() || '';
@@ -256,7 +261,7 @@ async function collectCareerday() {
     const around = html.slice(Math.max(0,m.index-500),Math.min(html.length,m.index+m[0].length+900));
     const publication = around.match(/(?:datePublished|publishedAt|createdAt|date_published|created_at|등록일|게시일|작성일)[^0-9]{0,40}(20\d{2}[.\-/년 ]+\s*\d{1,2}[.\-/월 ]+\s*\d{1,2})/i);
     const published = publication ? dateOnly(publication[1]) : '';
-    if (published !== today) continue; // Only include explicit same-day publication metadata.
+    if (!recentlyPosted(published)) continue; // Only include explicitly dated postings from the last 7 days.
     const item = makeJob({title,url,source:'커리어데이',published,description:clean(around),due:deadline(around)});
     if (item) { fetched.push(item); count++; }
   }
@@ -279,7 +284,7 @@ async function collectGangsalimi() {
         const text = clean(detail);
         const publishedMatch = text.match(/게시일[^0-9]{0,20}(20\d{2}[.\-/년 ]+\s*\d{1,2}[.\-/월 ]+\s*\d{1,2})/i);
         const published = publishedMatch ? dateOnly(publishedMatch[1]) : '';
-        if (published !== today) return;
+        if (!recentlyPosted(published)) return;
         const title = clean(detail.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || listTitle).replace(/^(?:새글\s*\d+|NEW)\s*/i, '');
         const organization = detail.match(/"hiringOrganization":\{"@type":"Organization","name":"([^"]+)"/i)?.[1] || '강사알리미';
         const locationMatch = detail.match(/"addressRegion":"([^"]+)"\s*,\s*"addressLocality":"([^"]+)"/i);
@@ -297,7 +302,7 @@ async function collectGangsalimi() {
       }
     }));
   }
-  console.log(`Gangsalimi: ${links.length} listings, ${candidates.length} recent details checked, ${count} published today`);
+  console.log(`Gangsalimi: ${links.length} listings, ${candidates.length} recent details checked, ${count} published in the last 7 days`);
 }
 async function collectSeoulEducation() {
   const base = 'https://work.sen.go.kr/work/search/recInfo/BD_selectSrchRecInfo.do';
@@ -315,7 +320,7 @@ async function collectSeoulEducation() {
       const summary = clean(card.match(/<span\b[^>]*class=["'][^"']*s_title[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1] || '');
       const pub = summary.match(/등록일\s*:\s*(20\d{2}[.\/-]\d{1,2}[.\/-]\d{1,2})/);
       const published = pub ? dateOnly(pub[1]) : '';
-      if (published !== today) continue;
+      if (!recentlyPosted(published)) continue;
       const org = summary.split('|')[0].trim() || '서울교육일자리포털';
       const deadlineText = card.match(/<p\b[^>]*class=["'][^"']*tag_title[^"']*["'][^>]*>\s*접수기간\s*<\/p>\s*<span\b[^>]*>([\s\S]*?)<\/span>/i)?.[1] || '';
       const due = lastDate(deadlineText);
