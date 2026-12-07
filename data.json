@@ -6998,6 +6998,48 @@
   ],
   "jobs": [
     {
+      "t": "오프라인 교육 현장 운영 및 기획자 모집",
+      "o": "이엔아이그룹",
+      "src": "직행 (원문: 사람인)",
+      "ty": "정규직",
+      "loc": "부산",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-07",
+      "due": "2027-01-24",
+      "u": "https://zighang.com/recruitment/4c951494-dbd3-49ab-b2e1-728b2f997f0f",
+      "note": "교육 기획·자료 작성·강사 섭외"
+    },
+    {
+      "t": "와이즈만 초·중 과학 강사 채용 (대치·서초·압구정·송파)",
+      "o": "창의와탐구",
+      "src": "직행 (원문: 사람인)",
+      "ty": "프리랜서",
+      "loc": "서울 강남·서초·송파",
+      "near": true,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-01",
+      "due": "2026-12-30",
+      "u": "https://zighang.com/recruitment/984729bd-367d-4e64-8d48-c43e1c5f3211",
+      "note": "과학 교육·학생 관리"
+    },
+    {
+      "t": "교육사업 기획 및 강사 영입",
+      "o": "탈탈토목",
+      "src": "직행 (원문: 사람인)",
+      "ty": "정규직",
+      "loc": "서울",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-06",
+      "due": "2026-12-28",
+      "u": "https://zighang.com/recruitment/967c5342-b713-4bfb-ac94-310a3fe7a13e",
+      "note": "자격증 인터넷 강의 사업 기획·강사 영입"
+    },
+    {
       "t": "[대동여중] 2027년 학교체육경기지도자(볼링) 채용 공고",
       "o": "대동여자중학교",
       "src": "강사알리미",
@@ -8685,9 +8727,29 @@
       "부산교육청 방과후학교 강사 공고",
       "https://home.pen.go.kr/aftersc/main.do",
       "부산 학교 방과후·디지털 교육 강사 공고"
+    ],
+    [
+      "직행 채용공고",
+      "https://zighang.com/recruitment",
+      "사람인·잡코리아 등 다중 채널 기업 채용 공고·등록일·마감일·지역 확인"
+    ],
+    [
+      "팀스파르타 튜터 채용",
+      "https://tutorteamsparta.ninehire.site/job_posting/Z57eEaex",
+      "스파르타코딩클럽 KANT 오프라인 AI·로보틱스 튜터 모집 (채용 시 마감)"
+    ],
+    [
+      "원티드 채용",
+      "https://www.wanted.co.kr/",
+      "기업 채용 공고·직무/지역별 검색"
+    ],
+    [
+      "인디드 서울 AI 강사",
+      "https://kr.indeed.com/q-ai-%EA%B0%95%EC%82%AC-l-%EC%84%9C%EC%9A%B8-%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0.html",
+      "서울 기업 AI·AX 강사·콘텐츠·프로젝트 멘토 모집"
     ]
   ],
-  "jobsUpdated": "2026-12-07 15:00 Asia/Seoul · K-Startup RSS + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API (기업마당 API 키 미설정) · 사람인 API 키 미설정 · 잡코리아 API 승인 URL 미설정 · 일부 소스 오류: CareerDay: CareerDay listing structure changed or no public listings found",
+  "jobsUpdated": "2026-12-07 20:48 Asia/Seoul · 직행 공개 공고 등록일·마감일 확인 · 기존 자동 수집기 유지 · 사람인 API 키 미설정 · 잡코리아 API 승인 URL 미설정",
   "gigSites": [
     [
       "커리어데이",
