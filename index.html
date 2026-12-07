@@ -233,7 +233,7 @@ const work=()=>{const today=new Date().toLocaleDateString('sv'),dd=s=>s?Math.rou
   <div class="jb-m">📍 ${e(x.loc)}<br>💼 <b>${e(x.ty)}</b>${x.note?' · '+e(x.note):''}<br>🗓 ${md(x.po)} 등록 · ${x.due?`<b>${md(x.due)} 마감</b>`:x.dueUnknown?'<b>마감일 미확인</b>':'<b>상시</b>'} · ${e(x.src)}${x.src==='사람인'?' · Powered by 취업 사람인':''}</div></a>`;
  const pills=Object.keys(F).map(k=>{const n=all.filter(F[k]).length;return `<button class="cp2 ${k===WF?'on':''}" data-wf="${e(k)}">${e(k)} <small>${n}</small></button>`}).join('');
  const plat=(a,h)=>a&&a.length?`<h3 class="g">${h}</h3><div class="plain">${a.map(s=>`<b>${e(s[0])}</b> · ${lnk(s[1],s[1].replace(/^https?:\/\/(www\.)?/,'').split('/')[0])} — ${e(s[2])}`).join('<br>')}</div>`:'';
- return `<div class="path">${e(D.jobsUpdated||'')} · 노란 카드 = 오늘 발견했거나 오늘 게시된 공고 · 재택·온라인 → 서울 → 기타 지역 → 경기 순, 학교 공고는 아래에 표시 · 마감 빠른 순 → 최근 등록 순 · 공고 날짜는 원문 기준</div>
+ return `<div class="path">${e(D.jobsUpdated||'')} · 노란 카드는 오늘 게시된 공고를 표시해요 · 재택·온라인 → 서울 → 기타 지역 → 경기 순, 학교 공고는 아래에 표시 · 마감 빠른 순 → 최근 등록 순 · 공고 날짜는 원문 기준</div>
  <div class="kpi"><div><span>📋 지원 가능</span><b>${all.length}<small>개</small></b></div><div><span>🆕 오늘 등록</span><b>${all.filter(isNew).length}<small>개</small></b></div><div><span>⏰ 7일 안 마감</span><b>${all.filter(x=>dd(x.due)<=7).length}<small>개</small></b></div><div><span>📍 강남 근처</span><b>${all.filter(x=>x.near).length}<small>개</small></b></div></div>
  <div class="pills">${pills}</div>
  <section class="rsec"><div class="sech"><h2>기업·기관 공고</h2><span class="tot">${list.length}개</span></div>${list.length?`<div class="cgrid">${list.map(card).join('')}</div>`:'<div class="empty">이 조건의 공고가 없어요.</div>'}</section>
