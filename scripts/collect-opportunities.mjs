@@ -338,17 +338,18 @@ async function collectSeoulEducation() {
 }
 
 const RELEVANT_ROLE = /(강사|강의|교육|연수|멘토|코치|튜터|클래스|훈련교사|콘텐츠 ?기획)/i;
-const RELEVANT_FIELD = /(AI|인공지능|생성형|디지털|IT|코딩|SW|소프트웨어|데이터|디자인|영상|모션|업무자동화|콘텐츠)/i;
-const OFF_TOPIC = /(입시|미술|헤어|미용|영어|일본어|중국어|스페인어|수학|국어|논술|SAT|유아|영유아|반도체|이차전지|패션)/;
+const RELEVANT_FIELD = /(AI|인공지능|생성형|디지털(?!단지)|IT|코딩|SW|소프트웨어|데이터|디자인|영상|모션|업무자동화|콘텐츠|챗GPT|프롬프트|캔바|숏폼)/i;
+const JK_OFF = /(숙식|채용연계|직무교육만|홍보팀장|교육홍보|큐레이터|촬영자|UI\/UX 디자이너|제품교육|교육생|훈련생|수강생|무료취업|국비 ?전액|선착순|제과|제빵|요리|조리|바리스타|안경|화장품|에스테틱|의료기기|CS ?강사|엔지니어|백엔드|개발자 채용|그룹코치|교육상담|영업|(?<![A-Za-z])AP(?![A-Za-z])|(?<![A-Za-z])IB(?![A-Za-z])|유치원|어린이집|놀이수업|애니|만화|양자|포렌식|정보보안|Java|자바|건축|CAD|캐드|컴활|ITQ|OA강사|전산회계|통합사회|체육|안전|운전|간호|요양|보험|세무|회계)/i;
+const OFF_TOPIC = /(과외|내신|채용담당|입시|미술|헤어|미용|영어|일본어|중국어|스페인어|수학|국어|논술|SAT|유아|영유아|반도체|이차전지|패션)/;
 
 // 잡코리아 공개 검색 결과(서울 I·경기 B 지역코드)를 최신 등록순으로 읽는다. 등록 후 30일 이내 + 마감 전 공고만.
 async function collectJobKoreaSearch() {
-  const terms = ['AI 강사','생성형 AI 강사','AI 교육 강사','업무자동화 강사','디자인 강사','영상편집 강사','교육 콘텐츠 기획','재택 강사'];
+  const terms = ['AI 강사','생성형 AI 강사','AI 교육 강사','AI 교육','생성형 AI 교육','챗GPT 강사','프롬프트 강사','업무자동화 강사','디지털 강사','디지털 교육','디자인 강사','캔바 강사','영상편집 강사','숏폼 강사','콘텐츠 제작 강사','교육 콘텐츠 기획','교육기획','기업교육 강사','온라인 강의','재택 강사','AI 튜터','코딩 강사'];
   const area = { I:'서울', B:'경기' };
   let checked = 0, count = 0;
-  for (const keyword of terms) {
-    const url = `https://www.jobkorea.co.kr/Search/?stext=${encodeURIComponent(keyword)}&tabType=recruit&Ord=RegDtDesc`;
-    const html = await get(url);
+  for (const keyword of terms) for (const page of [1, 2, 3]) {
+    const url = `https://www.jobkorea.co.kr/Search/?stext=${encodeURIComponent(keyword)}&tabType=recruit&Ord=RegDtDesc&Page_No=${page}`;
+    let html; try { html = await get(url); } catch (error) { console.error(`WARN 잡코리아 ${keyword} p${page}: ${error.message}`); continue; }
     const flight = [...html.matchAll(/self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g)].map(m => { try { return JSON.parse(`"${m[1]}"`); } catch { return ''; } }).join('');
     const seenIds = new Set();
     for (const m of flight.matchAll(/\{"id":"\d+","legacyJobNo"/g)) {
@@ -357,7 +358,7 @@ async function collectJobKoreaSearch() {
       seenIds.add(row.id); checked++;
       const title = String(row.title || '').trim();
       const text = `${title} ${row._internal_featureWorkCode || ''} ${row._internal_featureIndustryCode || ''}`;
-      if (!RELEVANT_ROLE.test(title) || !RELEVANT_FIELD.test(title + ' ' + (row._internal_featureSkillCode || '')) || OFF_TOPIC.test(title) || /수시채용|상시채용|신입\/경력/.test(title)) continue;
+      if (!RELEVANT_ROLE.test(title) || !RELEVANT_FIELD.test(title + ' ' + (row._internal_featureSkillCode || '')) || OFF_TOPIC.test(title) || JK_OFF.test(title) || /수시채용|상시채용|신입\/경력/.test(title)) continue;
       const codes = row.areaCodeList || [];
       const places = String(row._internal_featureLocationCode || '').split(',').filter(Boolean);
       const remote = /재택|원격|화상|온라인/.test(title);
@@ -369,7 +370,9 @@ async function collectJobKoreaSearch() {
       if (item.due && item.due < today) continue;
       item.o = String(row.postingCompanyName || row.companyName || '잡코리아 등록 기업');
       item.ty = /프리랜서/.test(text) ? '프리랜서' : '채용 공고';
-      item.loc = remote ? `재택·온라인 · ${first || '전국'}` : `${first}${places.find(p => /구$|시$/.test(p)) ? ' ' + places.find(p => /구$|시$/.test(p)) : ''}`;
+      const letters = new Set(codes.map(c => String(c)[0]));
+      const district = letters.size === 1 ? places.find(p => /^[가-힣]{1,4}(구|시)$/.test(p) && !/입구$/.test(p)) : '';
+      item.loc = remote ? `재택·온라인 · ${first || '전국'}` : `${first}${district ? ' ' + district : ''}`;
       item.on = remote;
       item.near = /강남|서초|송파|강동|성남|분당|판교/.test(places.join(' '));
       item.k = category(title);
