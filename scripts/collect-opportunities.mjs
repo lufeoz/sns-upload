@@ -41,14 +41,14 @@ function deadline(text) {
   let m; while ((m=re.exec(text))) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
   return '';
 }
-function recentlyPosted(value) {
+function recentlyPosted(value, windowDays = 7) {
   const po = dateOnly(value);
-  const firstDay = dateOnly(Date.now() - 6 * 86400000);
+  const firstDay = dateOnly(Date.now() - (windowDays - 1) * 86400000);
   return Boolean(po && po >= firstDay && po <= today);
 }
-function makeJob({title,url,source,published,description='',due=''}) {
+function makeJob({title,url,source,published,description='',due='',windowDays=7}) {
   const po = dateOnly(published);
-  if (!title || !url || !recentlyPosted(po)) return null;
+  if (!title || !url || !recentlyPosted(po, windowDays)) return null;
   const key = canonical(url);
   const titleKey = String(title).normalize('NFKC').replace(/\s+/g,' ').trim().toLocaleLowerCase('ko-KR');
   if (seen.has(key) || seenTitles.has(titleKey)) return null;
@@ -337,9 +337,92 @@ async function collectSeoulEducation() {
   console.log(`서울교육일자리포털: ${inspected}건 확인, 오늘 등록 ${count}건 수집`);
 }
 
+const RELEVANT_ROLE = /(강사|강의|교육|연수|멘토|코치|튜터|클래스|훈련교사|콘텐츠 ?기획)/i;
+const RELEVANT_FIELD = /(AI|인공지능|생성형|디지털|IT|코딩|SW|소프트웨어|데이터|디자인|영상|모션|업무자동화|콘텐츠)/i;
+const OFF_TOPIC = /(입시|미술|헤어|미용|영어|일본어|중국어|스페인어|수학|국어|논술|SAT|유아|영유아|반도체|이차전지|패션)/;
+
+// 잡코리아 공개 검색 결과(서울 I·경기 B 지역코드)를 최신 등록순으로 읽는다. 등록 후 30일 이내 + 마감 전 공고만.
+async function collectJobKoreaSearch() {
+  const terms = ['AI 강사','생성형 AI 강사','AI 교육 강사','업무자동화 강사','디자인 강사','영상편집 강사','교육 콘텐츠 기획','재택 강사'];
+  const area = { I:'서울', B:'경기' };
+  let checked = 0, count = 0;
+  for (const keyword of terms) {
+    const url = `https://www.jobkorea.co.kr/Search/?stext=${encodeURIComponent(keyword)}&tabType=recruit&Ord=RegDtDesc`;
+    const html = await get(url);
+    const flight = [...html.matchAll(/self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g)].map(m => { try { return JSON.parse(`"${m[1]}"`); } catch { return ''; } }).join('');
+    const seenIds = new Set();
+    for (const m of flight.matchAll(/\{"id":"\d+","legacyJobNo"/g)) {
+      const row = objectAt(flight, m.index);
+      if (!row || seenIds.has(row.id)) continue;
+      seenIds.add(row.id); checked++;
+      const title = String(row.title || '').trim();
+      const text = `${title} ${row._internal_featureWorkCode || ''} ${row._internal_featureIndustryCode || ''}`;
+      if (!RELEVANT_ROLE.test(title) || !RELEVANT_FIELD.test(title + ' ' + (row._internal_featureSkillCode || '')) || OFF_TOPIC.test(title) || /수시채용|상시채용|신입\/경력/.test(title)) continue;
+      const codes = row.areaCodeList || [];
+      const places = String(row._internal_featureLocationCode || '').split(',').filter(Boolean);
+      const remote = /재택|원격|화상|온라인/.test(title);
+      const first = codes.map(c => area[String(c)[0]]).find(Boolean);
+      if (!first && !remote) continue;
+      const due = dateOnly(row.applicationPeriod?.end || '');
+      const item = makeJob({ title, url:`https://www.jobkorea.co.kr/Recruit/GI_Read/${row.id}`, source:'잡코리아', published:row.createdAt, due: due && due < '2060' ? due : '', windowDays:30 });
+      if (!item) continue;
+      if (item.due && item.due < today) continue;
+      item.o = String(row.postingCompanyName || row.companyName || '잡코리아 등록 기업');
+      item.ty = /프리랜서/.test(text) ? '프리랜서' : '채용 공고';
+      item.loc = remote ? `재택·온라인 · ${first || '전국'}` : `${first}${places.find(p => /구$|시$/.test(p)) ? ' ' + places.find(p => /구$|시$/.test(p)) : ''}`;
+      item.on = remote;
+      item.near = /강남|서초|송파|강동|성남|분당|판교/.test(places.join(' '));
+      item.k = category(title);
+      if (!due || due >= '2060') { item.due = ''; item.dueUnknown = false; }
+      item.note = '잡코리아 검색 · 등록일·마감일 원문 기준';
+      fetched.push(item); count++;
+    }
+  }
+  console.log(`잡코리아 검색: ${checked}건 확인, 서울·경기·재택 ${count}건 추가`);
+}
+function objectAt(s, start) {
+  let depth = 0, inStr = false, esc = false;
+  for (let k = start; k < s.length; k++) {
+    const c = s[k];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true; else if (c === '{') depth++;
+    else if (c === '}') { depth--; if (!depth) { try { return JSON.parse(s.slice(start, k + 1)); } catch { return null; } } }
+  }
+  return null;
+}
+// 팀스파르타 튜터 채용(나인하이어) — 열린 공고(closedAt 없음)만, 상시 모집으로 표시.
+async function collectSparta() {
+  const base = 'https://tutorteamsparta.ninehire.site';
+  const html = await get(`${base}/`);
+  const ids = [...new Set([...html.matchAll(/job_posting\/([A-Za-z0-9]+)/g)].map(m => m[1]))];
+  if (!ids.length) throw new Error('팀스파르타 채용 페이지에서 공고 링크를 찾지 못했습니다');
+  let count = 0;
+  for (const id of ids) {
+    try {
+      const url = `${base}/job_posting/${id}`;
+      const detail = await get(url);
+      const title = clean(detail.match(/<title>([^<]*)<\/title>/i)?.[1] || '').replace(/\s*\|\s*팀스파르타 튜터\s*$/, '');
+      if (!title || /^팀스파르타|알림/.test(title) || !/모집|채용/.test(title)) continue;
+      const closed = detail.match(/"closedAt":"([^"]+)"/);
+      if (closed && dateOnly(closed[1]) <= today) continue;
+      const created = detail.match(/"createdAt":"(20[^"]+)"/)?.[1] || '';
+      const addr = detail.match(/"addressName":"([^"]+)"/)?.[1] || '';
+      const item = makeJob({ title, url, source:'팀스파르타', published:created, windowDays:3650 });
+      if (!item) continue;
+      item.o = '팀스파르타 (스파르타코딩클럽)'; item.ty = '프리랜서 튜터';
+      item.loc = addr ? addr.replace(/^대한민국\s*/, '').replace(/특별시/, '').split(' ').slice(0, 2).join(' ') : '서울';
+      item.near = /강남/.test(detail); item.on = false; item.k = 'training';
+      item.due = ''; item.dueUnknown = false;
+      item.note = '채용 시 마감 · 시급제 프리랜서';
+      fetched.push(item); count++;
+    } catch (error) { console.error(`WARN 팀스파르타 ${id}: ${error.message}`); }
+  }
+  console.log(`팀스파르타: ${ids.length}개 링크, 열린 공고 ${count}건`);
+}
+
 let enabledCollectorCount = 0;
 for (const [name, fn, enabled] of [
-  ['K-Startup',collectKstartup,true],['직행',collectZighang,true],['CareerDay',collectCareerday,true],['강사알리미',collectGangsalimi,true],
+  ['K-Startup',collectKstartup,true],['직행',collectZighang,true],['잡코리아 검색',collectJobKoreaSearch,true],['팀스파르타',collectSparta,true],['CareerDay',collectCareerday,true],['강사알리미',collectGangsalimi,true],
   ['기업마당 API',collectBizinfo,Boolean(process.env.BIZINFO_SERVICE_KEY)],
   ['서울교육일자리포털',collectSeoulEducation,true],
   ['사람인 API',collectSaramin,Boolean(process.env.SARAMIN_ACCESS_KEY)],
@@ -354,7 +437,7 @@ if (failures.length === enabledCollectorCount) throw new Error(`All enabled coll
 data.jobs = [...fetched, ...data.jobs].filter((x,i,a)=>a.findIndex(y=>canonical(y.u)===canonical(x.u))===i);
 const boardStatus = `사람인 API ${process.env.SARAMIN_ACCESS_KEY ? '연결됨' : '키 미설정'} · 잡코리아 API ${process.env.JOBKOREA_API_URL ? '연결됨' : '승인 URL 미설정'}`;
 const updatedTime = new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
-data.jobsUpdated = `${today} ${updatedTime} Asia/Seoul · K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'} · ${boardStatus}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
+data.jobsUpdated = `${today} ${updatedTime} Asia/Seoul · 잡코리아 검색 + 팀스파르타 + K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'} · ${boardStatus}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log(`Added ${fetched.length} new same-day opportunities; total jobs: ${data.jobs.length}`);
