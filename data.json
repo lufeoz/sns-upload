@@ -1475,7 +1475,7 @@
     }
   ],
   "picks": [],
-  "campaignsUpdated": "2026-12-08 11:04 Asia/Seoul · 체험단 290건 갱신 · 신청 마감일 오늘~5일 · 우선지역 11곳 / 그 외 경쟁률 2:1 이하 · 플랫폼별 목록 + INGRAM",
+  "campaignsUpdated": "2026-12-08 11:06 Asia/Seoul · 체험단 290건 갱신 · 신청 마감일 오늘~5일 · 우선지역 11곳 / 그 외 경쟁률 2:1 이하 · 플랫폼별 목록 + INGRAM",
   "campaigns": [],
   "camp2": [
     [
@@ -7239,6 +7239,22 @@
   ],
   "jobs": [
     {
+      "t": "[정규직] 디자인반 전임/부전임 강사 선생님을 모십니다",
+      "o": "동탄호수공원클로버미술학원",
+      "src": "잡코리아",
+      "ty": "채용 공고",
+      "loc": "경기 화성시",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-11-27",
+      "add": "2026-12-08",
+      "due": "",
+      "dueUnknown": false,
+      "u": "https://www.jobkorea.co.kr/Recruit/GI_Read/50447195",
+      "note": "잡코리아 검색 · 등록일·마감일 원문 기준"
+    },
+    {
       "t": "AI데이터 엔지니어 과정 강사님을 모십니다",
       "o": "㈜삼성에이엑스아이",
       "src": "잡코리아",
@@ -11491,7 +11507,7 @@
       "서울 기업 AI·AX 강사·콘텐츠·프로젝트 멘토 모집"
     ]
   ],
-  "jobsUpdated": "2026-12-08 11:03 Asia/Seoul · 잡코리아 검색 + 팀스파르타 + K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API (기업마당 API 키 미설정) · 사람인 API 키 미설정 · 잡코리아 API 승인 URL 미설정 + 직행 검색 71건 수동 반영(AI·디자인·영상·재택·교육콘텐츠) · 일부 소스 오류: 직행: 직행 공개 목록에서 공고 링크를 찾지 못했습니다; CareerDay: CareerDay listing structure changed or no public listings found",
+  "jobsUpdated": "2026-12-08 11:06 Asia/Seoul · 잡코리아 검색 + 팀스파르타 + K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API (기업마당 API 키 미설정) · 사람인 API 키 미설정 · 잡코리아 API 승인 URL 미설정 · 일부 소스 오류: 직행: 직행 공개 목록에서 공고 링크를 찾지 못했습니다; CareerDay: CareerDay listing structure changed or no public listings found",
   "gigSites": [
     [
       "커리어데이",
