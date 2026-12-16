@@ -7,6 +7,7 @@ on:
       - '.github/workflows/daily-opportunities.yml'
       - 'scripts/collect-opportunities.mjs'
       - 'scripts/refresh-campaigns.mjs'
+      - 'scripts/fit-check.mjs'
   schedule:
     - cron: '0 23 * * *' # 08:00 Asia/Seoul — jobs + campaign refresh
   workflow_dispatch:
@@ -28,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install pdftotext (첨부 PDF 글자 읽기)
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Collect current announcements published in the last seven days
         env:
           BIZINFO_SERVICE_KEY: ${{ secrets.BIZINFO_SERVICE_KEY }}

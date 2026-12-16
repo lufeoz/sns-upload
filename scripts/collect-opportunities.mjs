@@ -2,6 +2,7 @@
 // Collect same-day Korean opportunities for the "일" tab.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fitCheck } from './fit-check.mjs';
 
 const TZ = 'Asia/Seoul';
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -495,6 +496,7 @@ async function collectJinhakpro() {
   let rows = 0, count = 0;
   for (const keyword of terms) for (let page = 1; page <= 8; page++) {
     const url = `${base}/search?searchText=${encodeURIComponent(keyword)}&isIncludeEndRecruit=false&currentPage=${page}`;
+    await new Promise(r => setTimeout(r, 2500)); // 진학프로는 빠르게 물으면 429를 돌려줘요
     let html; try { html = await get(url); } catch (error) { console.error(`WARN 진학프로 ${keyword} ${page}: ${error.message}`); break; }
     const list = nuxtRows(html, ['recruitIdx', 'recruitTitle']);
     const fresh = list.filter(r => !done.has(r.recruitIdx));
@@ -531,6 +533,8 @@ for (const [name, fn, enabled] of [
 
 if (failures.length === enabledCollectorCount) throw new Error(`All enabled collectors failed; keeping data.json unchanged. ${failures.join(' | ')}`);
 data.jobs = [...fetched, ...data.jobs].filter((x,i,a)=>a.findIndex(y=>canonical(y.u)===canonical(x.u))===i);
+// 학교·교육청·대학 공고는 본문·첨부에서 AI·기획·디자인 내용을 확인해 둬요 (일 탭은 해당 공고만 보여줘요).
+try { await fitCheck(data.jobs, today); } catch (error) { console.error(`WARN AI·기획·디자인 판정: ${error.message}`); }
 const boardStatus = `사람인 API ${process.env.SARAMIN_ACCESS_KEY ? '연결됨' : '키 미설정'} · 잡코리아 API ${process.env.JOBKOREA_API_URL ? '연결됨' : '승인 URL 미설정'}`;
 const updatedTime = new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
 data.jobsUpdated = `${today} ${updatedTime} Asia/Seoul · 잡코리아 검색 + 팀스파르타 + 진학프로 + K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'} · ${boardStatus}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
