@@ -423,9 +423,102 @@ async function collectSparta() {
   console.log(`팀스파르타: ${ids.length}개 링크, 열린 공고 ${count}건`);
 }
 
+// 대학 강사·교원 공고 (하이브레인넷·진학프로) — 서울·경기만, 일 탭에서 별도 섹션(uni)으로 보여줘요.
+const UNI_ROLE = /(강사|겸임|초빙|비전임|교원|교수|강의)/;
+const UNI_OFF = /(Post-?Doc|박사후|연구원|직원|변호사|조교|행정|사무|간호|의사|약사|기사 모집|인턴|초빙의|임상|의료원|병원|전임의|의과대학|의학|원장 초빙|혈액)/i;
+function uniKind(title) {
+  if (/AI|인공지능|데이터|디지털|SW|소프트웨어|컴퓨터/i.test(title)) return 'ai';
+  if (/디자인|영상|미디어|콘텐츠|예술|애니/.test(title)) return 'design';
+  return 'training';
+}
+function uniJob({ title, url, source, org, region, place='', posted, due }) {
+  if (!UNI_ROLE.test(title) || UNI_OFF.test(title)) return null;
+  if (due && due < today) return null;
+  const item = makeJob({ title, url, source, published: posted, due, windowDays: 60 });
+  if (!item) return null;
+  item.o = org || source; item.ty = '대학 강사·교원'; item.uni = true;
+  item.loc = place ? `${region} · ${place}` : region; item.on = false; item.near = false;
+  item.k = uniKind(title); item.due = due || ''; item.dueUnknown = !due;
+  item.note = `${source} · 과목·자격은 원문 확인`;
+  return item;
+}
+// 하이브레인넷은 자동 요청(봇)에 403을 돌려줘서 수집기에서는 쓰지 않아요. 예약 작업이 내장 브라우저로 같은 목록을 읽어 반영해요.
+// 아래 함수는 목록 구조 참고용으로 남겨 둬요.
+async function collectHibrain() {
+  const base = 'https://www.hibrain.net';
+  const regions = [['A01', '서울'], ['A02', '경기']];
+  const terms = ['강사', '겸임', '초빙', 'AI', '디자인', '영상'];
+  const ymd = s => { const m = String(s).match(/(\d{2})\.(\d{2})\.(\d{2})/); return m ? `20${m[1]}-${m[2]}-${m[3]}` : ''; };
+  let rows = 0, count = 0;
+  for (const [code, region] of regions) for (const keyword of terms) {
+    const url = `${base}/recruitment/recruits?listType=ING&keyword=${encodeURIComponent(keyword)}&aragpRelCds=${code}&limit=100&sortType=SORTDTM&displayType=TIT`;
+    let html; try { html = await get(url); } catch (error) { console.error(`WARN 하이브레인넷 ${region} ${keyword}: ${error.message}`); continue; }
+    for (const li of html.split('<li class="row sortRoot">').slice(1)) {
+      const id = li.match(/\/recruitment\/recruits\/(\d+)/)?.[1];
+      const title = clean(li.match(/<span class="title[^"]*">([\s\S]*?)<\/span>/)?.[1] || '');
+      if (!id || !title) continue;
+      rows++;
+      const receipt = [...(li.match(/<span class="td_receipt">([\s\S]*?)<\/span>\s*<span class="td_rdtm/)?.[1] || '').matchAll(/\d{2}\.\d{2}\.\d{2}/g)].map(m => ymd(m[0]));
+      const posted = ymd(li.match(/<span class="td_rdtm[^"]*">([^<]*)/)?.[1] || '');
+      const org = title.match(/^(\S+?(대학교|대학원대학교|대학|교육원|연수원|재단|공단|공사|진흥원))/)?.[1] || '';
+      const item = uniJob({ title, url: `${base}/recruitment/recruits/${id}`, source: '하이브레인넷', org, region, posted, due: receipt[1] || '' });
+      if (item) { fetched.push(item); count++; }
+    }
+  }
+  if (!rows) throw new Error('하이브레인넷 목록에서 공고를 찾지 못했습니다');
+  console.log(`하이브레인넷: 목록 ${rows}행, 새 공고 ${count}건`);
+}
+function nuxtRows(html, has) {
+  const m = html.match(/<script type="application\/json"[^>]*data-nuxt-data[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) return [];
+  const arr = JSON.parse(m[1]), memo = new Map();
+  const wrap = new Set(['Reactive', 'ShallowReactive', 'Ref', 'ShallowRef', 'EmptyRef', 'EmptyShallowRef', 'Set', 'Map', 'Date']);
+  const rev = i => {
+    if (typeof i !== 'number') return i;
+    if (memo.has(i)) return memo.get(i);
+    const v = arr[i];
+    if (v === null || typeof v !== 'object') { memo.set(i, v); return v; }
+    if (Array.isArray(v)) {
+      if (typeof v[0] === 'string' && wrap.has(v[0])) { const r = rev(v[1]); memo.set(i, r); return r; }
+      const out = []; memo.set(i, out); for (const x of v) out.push(rev(x)); return out;
+    }
+    const o = {}; memo.set(i, o); for (const [k, x] of Object.entries(v)) o[k] = rev(x); return o;
+  };
+  const out = [];
+  arr.forEach((v, i) => { if (v && typeof v === 'object' && !Array.isArray(v) && has.every(k => k in v)) out.push(rev(i)); });
+  return out;
+}
+async function collectJinhakpro() {
+  const base = 'https://www.jinhakpro.com';
+  const terms = ['강사', '겸임', '초빙', 'AI', '디자인', '영상', '미디어'];
+  const done = new Set();
+  let rows = 0, count = 0;
+  for (const keyword of terms) for (let page = 1; page <= 8; page++) {
+    const url = `${base}/search?searchText=${encodeURIComponent(keyword)}&isIncludeEndRecruit=false&currentPage=${page}`;
+    let html; try { html = await get(url); } catch (error) { console.error(`WARN 진학프로 ${keyword} ${page}: ${error.message}`); break; }
+    const list = nuxtRows(html, ['recruitIdx', 'recruitTitle']);
+    const fresh = list.filter(r => !done.has(r.recruitIdx));
+    if (!fresh.length) break;
+    for (const r of fresh) {
+      done.add(r.recruitIdx); rows++;
+      const regs = (Array.isArray(r.regionData) ? r.regionData : []).filter(x => /^(서울|경기)$/.test(x?.region || ''));
+      if (!regs.length) continue;
+      const region = regs.some(x => x.region === '서울') ? '서울' : '경기';
+      const place = regs.find(x => x.region === region)?.address || '';
+      const item = uniJob({ title: clean(String(r.recruitTitle)), url: `${base}/recruit/${r.recruitIdx}`, source: '진학프로',
+        org: clean(String(r.organName || '')), region, place: /본교/.test(place) ? '' : place,
+        posted: String(r.registerTime || '').slice(0, 10), due: String(r.originApplyEndTime || '').slice(0, 10) });
+      if (item) { fetched.push(item); count++; }
+    }
+    if (list.length < 16) break;
+  }
+  if (!rows) throw new Error('진학프로 검색에서 공고를 찾지 못했습니다');
+  console.log(`진학프로: 검색 ${rows}건, 새 공고(서울·경기) ${count}건`);
+}
+
 let enabledCollectorCount = 0;
 for (const [name, fn, enabled] of [
-  ['K-Startup',collectKstartup,true],['직행',collectZighang,true],['잡코리아 검색',collectJobKoreaSearch,true],['팀스파르타',collectSparta,true],['CareerDay',collectCareerday,true],['강사알리미',collectGangsalimi,true],
+  ['K-Startup',collectKstartup,true],['직행',collectZighang,true],['잡코리아 검색',collectJobKoreaSearch,true],['팀스파르타',collectSparta,true],['진학프로',collectJinhakpro,true],['CareerDay',collectCareerday,true],['강사알리미',collectGangsalimi,true],
   ['기업마당 API',collectBizinfo,Boolean(process.env.BIZINFO_SERVICE_KEY)],
   ['서울교육일자리포털',collectSeoulEducation,true],
   ['사람인 API',collectSaramin,Boolean(process.env.SARAMIN_ACCESS_KEY)],
@@ -440,7 +533,7 @@ if (failures.length === enabledCollectorCount) throw new Error(`All enabled coll
 data.jobs = [...fetched, ...data.jobs].filter((x,i,a)=>a.findIndex(y=>canonical(y.u)===canonical(x.u))===i);
 const boardStatus = `사람인 API ${process.env.SARAMIN_ACCESS_KEY ? '연결됨' : '키 미설정'} · 잡코리아 API ${process.env.JOBKOREA_API_URL ? '연결됨' : '승인 URL 미설정'}`;
 const updatedTime = new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
-data.jobsUpdated = `${today} ${updatedTime} Asia/Seoul · 잡코리아 검색 + 팀스파르타 + K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'} · ${boardStatus}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
+data.jobsUpdated = `${today} ${updatedTime} Asia/Seoul · 잡코리아 검색 + 팀스파르타 + 진학프로 + K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API${process.env.BIZINFO_SERVICE_KEY ? '' : ' (기업마당 API 키 미설정)'} · ${boardStatus}${failures.length ? ` · 일부 소스 오류: ${failures.join('; ')}` : ''}`;
 data.updated = today;
 fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log(`Added ${fetched.length} new same-day opportunities; total jobs: ${data.jobs.length}`);
