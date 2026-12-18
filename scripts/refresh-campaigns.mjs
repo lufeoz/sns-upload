@@ -37,8 +37,10 @@ function valueNumber(text) {
   const n = Number(m[1].replace(/,/g, ''));
   return Math.round(m[2].startsWith('만') ? n * 10000 : n);
 }
-function groupFor(location) {
+// 엔조잇은 분당·수지·죽전 공고도 '성남시'·'용인시'로만 적는 경우가 많아서, 제목의 지점명까지 함께 봐요.
+function groupFor(location, title = '') {
   const value = String(location || '').replace(/\s+/g, '');
+  const both = value + ' ' + String(title || '');
   if (/강남/.test(value)) return 'gangnam';
   if (/송파/.test(value)) return 'songpa';
   if (/강동/.test(value)) return 'gangdong';
@@ -47,9 +49,12 @@ function groupFor(location) {
   if (/관악/.test(value)) return 'gwanak';
   if (/동작/.test(value)) return 'dongjak';
   if (/서초/.test(value)) return 'seocho';
-  if (/분당|판교/.test(value)) return 'bundang';
-  if (/수지구|용인.*수지/.test(value)) return 'sujigu';
-  if (/성남/.test(value)) return 'seongnam';
+  if (/성남|분당|판교|용인|수지|기흥/.test(value)) {
+    if (/죽전|보정동|단국대/.test(both)) return 'jukjeon';
+    if (/수지|성복|상현|풍덕천|동천동|신봉|고기리|고기동/.test(both)) return 'sujigu';
+    if (/분당|판교|정자|서현|수내|야탑|미금|이매|오리역|구미동|백현|삼평|운중|금곡동/.test(both)) return 'bundang';
+    if (/성남/.test(value)) return 'seongnam';
+  }
   return 'rest';
 }
 function lowCompetition(row) {
@@ -142,7 +147,7 @@ const PRIORITY_REGIONS = [
   ['강남구', '11680'], ['송파구', '11710'], ['강동구', '11740'],
   ['중구', '11140'], ['종로구', '11110'], ['관악구', '11620'],
   ['동작구', '11590'], ['서초구', '11650'], ['분당', '41135'],
-  ['용인 수지구', '41465'], ['성남', '41130'],
+  ['용인', '41460'], ['성남', '41130'],
 ];
 // 엔조잇 목록은 기본이 '최신순'이라 첫 페이지(24건)에 오늘 마감 공고가 거의 안 잡혀요.
 // 마감 임박순(sort=deadline)으로, 지역마다 카테고리를 나눠(cat=) 각 목록의 첫 페이지를 모아요.
@@ -154,6 +159,10 @@ const CAMPAIGN_URLS = [
     `https://enjoeat.com/campaign?preset=closing&region=${code}&sort=deadline`,
     ...ENJOEAT_CATEGORIES.map(cat => `https://enjoeat.com/campaign?preset=closing&region=${code}&sort=deadline&cat=${cat}`),
   ]),
+  // 죽전·수지·분당은 시 단위로만 묶여 있어서 동네 이름으로 따로 찾아요.
+  ...[['41460', '죽전'], ['41460', '보정'], ['41460', '수지'], ['41460', '성복'], ['41460', '상현'], ['41460', '동천'],
+    ['41130', '분당'], ['41130', '판교'], ['41130', '정자'], ['41130', '서현'], ['41130', '수내'], ['41130', '야탑']]
+    .map(([code, q]) => `https://enjoeat.com/campaign?preset=closing&region=${code}&sort=deadline&q=${encodeURIComponent(q)}`),
   'https://enjoeat.com/campaign?preset=under',
   'https://enjoeat.com/campaign?preset=under&sort=deadline',
   ...ENJOEAT_CATEGORIES.map(cat => `https://enjoeat.com/campaign?preset=under&sort=deadline&cat=${cat}`),
@@ -210,7 +219,7 @@ if (!refreshError) {
 // Keep every campaign in the requested priority districts; elsewhere require a known rate at or below 2 applicants per slot.
 data.camp2 = data.camp2.filter(row => {
   if (!Array.isArray(row) || row.length < 12) return false;
-  row[1] = groupFor(row[12] || '');
+  row[1] = groupFor(row[12] || '', row[0] || '');
   return row[1] !== 'rest' || lowCompetition(row);
 });
 
