@@ -144,25 +144,19 @@ const PRIORITY_REGIONS = [
   ['동작구', '11590'], ['서초구', '11650'], ['분당', '41135'],
   ['용인 수지구', '41465'], ['성남', '41130'],
 ];
-// Enjoeat aggregates many independent providers. Explicit provider pages prevent the
-// daily snapshot from being dominated by whichever source happens to rank first globally.
-const ENJOEAT_PROVIDER_URLS = [
-  'https://enjoeat.com/campaign/site/reviewnote',
-  'https://enjoeat.com/campaign/site/gangnam_matzip',
-  'https://enjoeat.com/campaign/site/clipview',
-  'https://enjoeat.com/campaign/site/dinnerqueen',
-  'https://enjoeat.com/campaign/site/mrblog',
-  'https://enjoeat.com/campaign/site/stylec',
-  'https://enjoeat.com/campaign/site/cloudreview',
-  'https://enjoeat.com/campaign/site/pavlovu',
-  'https://enjoeat.com/campaign/site/from_blog',
-  'https://enjoeat.com/campaign/site/odiya',
-  'https://enjoeat.com/campaign/site/chvu',
-];
+// 엔조잇 목록은 기본이 '최신순'이라 첫 페이지(24건)에 오늘 마감 공고가 거의 안 잡혀요.
+// 마감 임박순(sort=deadline)으로, 지역마다 카테고리를 나눠(cat=) 각 목록의 첫 페이지를 모아요.
+// (목록 페이지는 서버에서 첫 24건만 그려 주고, /api/ 는 robots.txt 에서 막혀 있어 쓰지 않아요.)
+const ENJOEAT_CATEGORIES = ['food', 'cafe', 'beauty', 'culture', 'sports', 'etc'];
 const CAMPAIGN_URLS = [
-  ...PRIORITY_REGIONS.map(([, code]) => `https://enjoeat.com/campaign?preset=closing&region=${code}`),
+  ...PRIORITY_REGIONS.flatMap(([, code]) => [
+    `https://enjoeat.com/campaign?preset=closing&region=${code}`,
+    `https://enjoeat.com/campaign?preset=closing&region=${code}&sort=deadline`,
+    ...ENJOEAT_CATEGORIES.map(cat => `https://enjoeat.com/campaign?preset=closing&region=${code}&sort=deadline&cat=${cat}`),
+  ]),
   'https://enjoeat.com/campaign?preset=under',
-  ...ENJOEAT_PROVIDER_URLS,
+  'https://enjoeat.com/campaign?preset=under&sort=deadline',
+  ...ENJOEAT_CATEGORIES.map(cat => `https://enjoeat.com/campaign?preset=under&sort=deadline&cat=${cat}`),
   'https://www.ingram.co.kr/c/instagram',
 ];
 const headers = { 'user-agent': 'sns-upload-opportunity-refresh/1.0 (+https://sns-upload.pages.dev)' };
@@ -182,6 +176,7 @@ for (let i = 0; i < CAMPAIGN_URLS.length; i += 3) {
       return { url, error: String(error?.message || error).slice(0, 100) };
     }
   }));
+  await new Promise(r => setTimeout(r, 400)); // 한 사이트에 몰아서 묻지 않도록 잠깐 쉬어요
   for (const result of batch) {
     if (result.error) failures.push(`${new URL(result.url).hostname}${new URL(result.url).pathname}: ${result.error}`);
     else fetchedRows.push(...result.rows);
