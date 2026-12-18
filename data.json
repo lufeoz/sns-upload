@@ -1475,7 +1475,7 @@
     }
   ],
   "picks": [],
-  "campaignsUpdated": "2026-12-18 12:58 Asia/Seoul · 체험단 1456건 갱신 · 신청 마감일 오늘~5일 · 우선지역 11곳 / 그 외 경쟁률 2:1 이하 · 플랫폼별 목록 + INGRAM",
+  "campaignsUpdated": "2026-12-18 13:11 Asia/Seoul · 체험단 1456건 갱신 · 신청 마감일 오늘~5일 · 우선지역 11곳 / 그 외 경쟁률 2:1 이하 · 플랫폼별 목록 + INGRAM",
   "campaigns": [],
   "camp2": [
     [
@@ -5718,7 +5718,7 @@
       "15만원",
       "디너의여왕",
       "블로그",
-      85,
+      86,
       80,
       150000,
       "2026-12-20",
@@ -20788,6 +20788,78 @@
   ],
   "jobs": [
     {
+      "t": "[단대부중] 기간제교원 채용 공고(국어,수학,영어,과학,기술)",
+      "o": "단국대학교사범대학부속중학교",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 강남구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-18",
+      "add": "2026-12-18",
+      "due": "2026-12-22",
+      "dueUnknown": false,
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=116698",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-22",
+      "fit": [],
+      "fitAt": "2026-12-18"
+    },
+    {
+      "t": "2027 서신초 방과후교실 개인위탁 외부강사 채용",
+      "o": "서울서신초등학교",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 은평구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-18",
+      "add": "2026-12-18",
+      "due": "2026-12-24",
+      "dueUnknown": false,
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=116694",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-24",
+      "fit": [],
+      "fitAt": "2026-12-18"
+    },
+    {
+      "t": "2027 서신초 맞춤형교실 개인위탁 외부강사 채용",
+      "o": "서울서신초등학교",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 은평구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-18",
+      "add": "2026-12-18",
+      "due": "2026-12-24",
+      "dueUnknown": false,
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=116696",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-24",
+      "fit": [],
+      "fitAt": "2026-12-18"
+    },
+    {
+      "t": "(본원)서울좋은소리유치원 수업지원 순회 시간강사 채용 공고",
+      "o": "서울좋은소리유치원",
+      "src": "서울교육일자리포털",
+      "ty": "강사 모집",
+      "loc": "서울 성북구",
+      "near": false,
+      "on": false,
+      "k": "training",
+      "po": "2026-12-18",
+      "add": "2026-12-18",
+      "due": "2026-12-21",
+      "dueUnknown": false,
+      "u": "https://work.sen.go.kr/work/search/recInfo/BD_selectRecDetail.do?q_rcrtSn=116697",
+      "note": "서울교육일자리포털 · 접수 마감 2026-12-21",
+      "fit": [],
+      "fitAt": "2026-12-18"
+    },
+    {
       "t": "을지대학교 비전임교원 모집 (추가)",
       "o": "을지대학교",
       "src": "하이브레인넷",
@@ -34391,7 +34463,7 @@
       "서울 기업 AI·AX 강사·콘텐츠·프로젝트 멘토 모집"
     ]
   ],
-  "jobsUpdated": "2026-12-18 12:50 Asia/Seoul · 잡코리아 검색 + 팀스파르타 + 진학프로 + K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API (기업마당 API 키 미설정) · 사람인 API 키 미설정 · 잡코리아 API 승인 URL 미설정 · 일부 소스 오류: 직행: 직행 공개 목록에서 공고 링크를 찾지 못했습니다; CareerDay: CareerDay listing structure changed or no public listings found + 직행 검색 수동 반영(2026-12-18)",
+  "jobsUpdated": "2026-12-18 13:11 Asia/Seoul · 잡코리아 검색 + 팀스파르타 + 진학프로 + K-Startup RSS + 직행 + 커리어데이 + 강사알리미 + 서울교육일자리포털 + 기업마당 API (기업마당 API 키 미설정) · 사람인 API 키 미설정 · 잡코리아 API 승인 URL 미설정 · 일부 소스 오류: 직행: 직행 공개 목록에서 공고 링크를 찾지 못했습니다; 진학프로: 진학프로 검색에서 공고를 찾지 못했습니다; CareerDay: CareerDay listing structure changed or no public listings found",
   "gigSites": [
     [
       "커리어데이",
